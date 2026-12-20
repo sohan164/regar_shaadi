@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+{% block title %}Search Profiles | Regar Shaadi{% endblock %}
+{% block content %}
+<style>
+/* Search page only. Scoped to .rs-search so other pages remain unchanged. */
+.rs-search{max-width:1240px;margin:26px auto 42px;padding:0 18px;color:#203247}
+.rs-search *{box-sizing:border-box}
+.rs-search .rs-search-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;margin-bottom:17px}
+.rs-search h1{margin:0;color:#94143d;font-size:clamp(25px,3vw,33px)}
+.rs-search .rs-sub{margin:6px 0 0;color:#62758a;font-size:14px}
+.rs-search .rs-verified-note{padding:9px 13px;border-radius:22px;background:#fff8e9;border:1px solid #f0dfbd;color:#70511c;font-size:13px;font-weight:650}
+.rs-search .rs-filter{padding:18px;background:linear-gradient(135deg,#fff8f7,#f4f9ff);border:1px solid #ead4dc;border-radius:15px;box-shadow:0 5px 16px rgba(55,69,86,.05)}
+.rs-search .rs-filter-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr 1.2fr 1.2fr;gap:13px}
+.rs-search .rs-field{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:13px;font-weight:700;color:#394e60}
+.rs-search .rs-field input,.rs-search .rs-field select{width:100%;min-width:0;height:43px;padding:9px 11px;border:1px solid #cbd8e3;border-radius:8px;background:#fff;color:#203247;font:inherit;font-size:14px;font-weight:400}
+.rs-search .rs-field input:focus,.rs-search .rs-field select:focus{outline:0;border-color:#a51b4a;box-shadow:0 0 0 3px rgba(165,27,74,.1)}
+.rs-search .rs-filter-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:15px}
+.rs-search .rs-btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:10px 20px;border:1px solid #94143d;border-radius:9px;background:#94143d;color:#fff;text-decoration:none;font-size:14px;font-weight:750;cursor:pointer}
+.rs-search .rs-btn:hover{background:#79102f}
+.rs-search .rs-btn-light{background:#fff;color:#94143d}
+.rs-search .rs-btn-light:hover{background:#fff4f7}
+.rs-search .rs-meta{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:20px 0 13px;flex-wrap:wrap}
+.rs-search .rs-count{padding:8px 14px;border-radius:22px;background:#f8e9ee;color:#7f1739;font-size:14px;font-weight:750}
+.rs-search .rs-membership{color:#62758a;font-size:13px}
+.rs-search .rs-membership strong{color:#315b78}
+.rs-search .rs-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.rs-search .rs-card{display:grid;grid-template-columns:150px minmax(0,1fr);gap:15px;padding:14px;background:#fff;border:1px solid #e8d5c3;border-radius:14px;box-shadow:0 5px 16px rgba(50,58,70,.07);min-width:0}
+.rs-search .rs-photo{width:100%;height:190px;object-fit:cover;border-radius:10px;background:#edf3f8}
+.rs-search .rs-photo-placeholder{height:190px;display:grid;place-items:center;border-radius:10px;background:#f4edf0;color:#94143d;font-size:45px}
+.rs-search .rs-card-content{display:flex;flex-direction:column;min-width:0}
+.rs-search .rs-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.rs-search .rs-card h2{margin:2px 0 8px;color:#94143d;font-size:21px;overflow-wrap:anywhere}
+.rs-search .rs-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border:1px solid #a8dfb9;border-radius:20px;background:linear-gradient(135deg,#effcf3,#dff6e7);color:#126b35;font-size:11px;font-weight:800;letter-spacing:.1px;white-space:nowrap;box-shadow:0 2px 7px rgba(24,113,58,.09)}.rs-search .rs-badge-mark{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#188447;color:#fff;font-size:10px;line-height:1}
+.rs-search .rs-detail{display:grid;gap:7px;margin:0 0 12px;color:#4b5d6b;font-size:13px;line-height:1.4}
+.rs-search .rs-detail span{overflow-wrap:anywhere}
+.rs-search .rs-card-actions{margin-top:auto}
+.rs-search .rs-card-actions form{display:grid;gap:8px}
+.rs-search .rs-card-actions textarea{width:100%;min-height:54px;resize:vertical;padding:9px 10px;border:1px solid #d4dfe8;border-radius:8px;font:inherit;font-size:13px}
+.rs-search .rs-card-actions .rs-btn{width:100%;min-height:39px;padding:8px 12px}
+.rs-search .rs-own-note{padding:10px 12px;border-radius:8px;background:#eef6fc;color:#526b7b;font-size:12px;line-height:1.5}
+.rs-search .rs-empty{grid-column:1/-1;padding:30px 18px;text-align:center;background:#fff;border:1px dashed #cbd8e3;border-radius:13px;color:#62758a}
+@media(max-width:900px){.rs-search .rs-filter-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.rs-search .rs-cards{grid-template-columns:1fr}}
+@media(max-width:600px){.rs-search{margin:17px auto 28px;padding:0 12px}.rs-search .rs-search-head{align-items:flex-start;flex-direction:column}.rs-search .rs-verified-note{font-size:12px}.rs-search .rs-filter{padding:13px}.rs-search .rs-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.rs-search .rs-field:first-child{grid-column:1/-1}.rs-search .rs-filter-actions{display:grid;grid-template-columns:1fr 1fr}.rs-search .rs-btn{padding:10px 12px}.rs-search .rs-meta{align-items:flex-start;flex-direction:column;margin:16px 0 11px}.rs-search .rs-card{grid-template-columns:105px minmax(0,1fr);gap:11px;padding:11px}.rs-search .rs-photo,.rs-search .rs-photo-placeholder{height:145px}.rs-search .rs-card h2{font-size:18px}.rs-search .rs-detail{font-size:12px;gap:6px}.rs-search .rs-card-actions textarea{min-height:48px}}
+@media(max-width:370px){.rs-search .rs-card{grid-template-columns:88px minmax(0,1fr)}.rs-search .rs-photo,.rs-search .rs-photo-placeholder{height:125px}.rs-search .rs-card h2{font-size:16px}}
+</style>
+
+<section class="rs-search">
+  <div class="rs-search-head">
+    <div>
+      <h1>प्रोफाइल खोजें <span style="font-size:.68em;color:#526b7b">(Search Profiles)</span></h1>
+      <p class="rs-sub">अपने जीवनसाथी की खोज के लिए स्वीकृत प्रोफाइल देखें।</p>
+    </div>
+    <div class="rs-verified-note">✓ केवल Admin द्वारा स्वीकृत प्रोफाइल</div>
+  </div>
+
+  <form method="get" action="/search-profiles" class="rs-filter">
+    <div class="rs-filter-grid">
+      <label class="rs-field">मैं खोज रहा/रही हूँ
+        <select name="gender">
+          <option value="">वधू / वर — सभी</option>
+          <option value="bride" {% if gender=='bride' %}selected{% endif %}>वधू (Bride)</option>
+          <option value="groom" {% if gender=='groom' %}selected{% endif %}>वर (Groom)</option>
+        </select>
+      </label>
+      <label class="rs-field">न्यूनतम आयु
+        <input type="number" name="min_age" min="18" max="100" value="{{ min_age }}" placeholder="18">
+      </label>
+      <label class="rs-field">अधिकतम आयु
+        <input type="number" name="max_age" min="18" max="100" value="{{ max_age }}" placeholder="100">
+      </label>
+      <label class="rs-field">राज्य (State)
+        <input name="state" value="{{ state }}" placeholder="जैसे राजस्थान">
+      </label>
+      <label class="rs-field">नाम / शहर / शिक्षा / गोत्र
+        <input name="q" value="{{ q }}" placeholder="खोजने के लिए लिखें">
+      </label>
+    </div>
+    <div class="rs-filter-actions">
+      <button type="submit" class="rs-btn">⌕ &nbsp; प्रोफाइल खोजें</button>
+      <a class="rs-btn rs-btn-light" href="/search-profiles">रीसेट करें</a>
+    </div>
+  </form>
+
+  <div class="rs-meta">
+    <div class="rs-count">कुल प्रोफाइल: {{ profiles|length }}</div>
+    <div class="rs-membership">
+      {% if active_profile %}सक्रिय प्रोफाइल: <strong>{{ active_profile.name }}</strong>{% endif %}
+      {% if usage %} &nbsp;·&nbsp; Membership: <strong>{{ usage.type|title }}</strong> &nbsp;·&nbsp; Interest: {{ usage.total_used }} / {{ usage.total_limit }}{% if usage.type == 'premium' %} &nbsp;·&nbsp; इस महीने {{ usage.monthly_used }} / 15{% endif %}{% endif %}
+    </div>
+  </div>
+
+  <div class="rs-cards">
+    {% for p in profiles %}
+      <article class="rs-card">
+        <div>
+          {% if p.photo %}
+            <img class="rs-photo" src="/uploads/{{ p.photo }}" alt="{{ p.name }} की प्रोफाइल फोटो" loading="lazy">
+          {% else %}
+            <div class="rs-photo-placeholder" aria-label="फोटो उपलब्ध नहीं">👤</div>
+          {% endif %}
+        </div>
+        <div class="rs-card-content">
+          <div class="rs-card-top">
+            <h2>{{ p.name }}</h2>
+            <span class="rs-badge"><span class="rs-badge-mark" aria-hidden="true">✓</span> Admin Verified</span>
+          </div>
+          <div class="rs-detail">
+            <span>♙ उम्र: {{ p.age }} वर्ष</span>
+            {% if p.education %}<span>🎓 शिक्षा: {{ p.education }}</span>{% endif %}
+            {% if p.profession %}<span>💼 पेशा: {{ p.profession }}</span>{% endif %}
+            {% if p.gotra %}<span>❖ गोत्र: {{ p.gotra }}</span>{% endif %}
+            <span>📍 {{ p.city or 'शहर उपलब्ध नहीं' }}{% if p.state %}, {{ p.state }}{% endif %}</span>
+          </div>
+          <div class="rs-card-actions">
+            <a class="rs-btn rs-btn-light" href="{{ url_for('profile_details', pid=p.id) }}">प्रोफाइल देखें</a>
+            {% if can_send_interest %}
+              <form method="post" action="/interest/{{ p.id }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <textarea name="message" maxlength="1000" placeholder="अपना परिचय संदेश लिखें (वैकल्पिक)"></textarea>
+                <button type="submit" class="rs-btn">♡ &nbsp; रुचि भेजें</button>
+              </form>
+            {% else %}
+              <div class="rs-own-note">रुचि भेजने के लिए आपकी अपनी प्रोफाइल का Admin द्वारा स्वीकृत होना और Interest सीमा उपलब्ध होना जरूरी है।</div>
+            {% endif %}
+          </div>
+        </div>
+      </article>
+    {% else %}
+      <div class="rs-empty">
+        <div style="font-size:32px;margin-bottom:8px">🔎</div>
+        <strong>कोई स्वीकृत प्रोफाइल नहीं मिली</strong>
+        <p>अपनी खोज के शब्द या आयु सीमा बदलकर दोबारा प्रयास करें।</p>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

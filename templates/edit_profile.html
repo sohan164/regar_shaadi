@@ -1,0 +1,181 @@
+{% extends 'base.html' %}
+{% block title %}प्रोफाइल अपडेट करें | Regar Shaadi{% endblock %}
+{% block content %}
+<style>
+/* Regar Shaadi profile editor - scoped styles only */
+.rg-edit{max-width:1380px;margin:24px auto 48px;padding:0 18px;color:#263746}
+.rg-edit-head{padding:22px 28px;margin-bottom:18px;border-radius:20px;background:linear-gradient(110deg,#fff0e4 0%,#fff8f4 48%,#fce8f0 100%);border:1px solid #f1d5c8;box-shadow:0 8px 24px rgba(102,27,56,.07)}
+.rg-edit-kicker{display:inline-block;padding:6px 13px;border-radius:30px;background:#f7dce7;color:#86133f;font-size:12px;font-weight:800;letter-spacing:.3px}
+.rg-edit-head h1{margin:10px 0 5px;color:#85133e;font-size:clamp(25px,3vw,34px);line-height:1.25}
+.rg-edit-head p{margin:5px 0;color:#586777;line-height:1.6}
+.rg-edit-email{font-weight:750;color:#243d52;overflow-wrap:anywhere}
+.rg-edit-layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:18px;align-items:start}
+.rg-edit-side{display:grid;gap:15px}
+.rg-side-card{border:1px solid #f0d9ca;border-radius:18px;padding:18px;background:linear-gradient(145deg,#fff5e9,#fff 85%);box-shadow:0 6px 18px rgba(102,27,56,.05)}
+.rg-photo-wrap{text-align:center}
+.rg-current-photo{width:158px;height:158px;object-fit:cover;border-radius:18px;border:4px solid #fff;box-shadow:0 5px 18px rgba(44,35,35,.16);display:block;margin:0 auto 12px}
+.rg-photo-placeholder{width:158px;height:158px;border-radius:18px;background:linear-gradient(135deg,#f7dbe6,#ffe8ce);display:grid;place-items:center;font-size:48px;margin:0 auto 12px}
+.rg-photo-title{font-size:17px;font-weight:800;color:#6f1738;margin-bottom:3px}
+.rg-photo-note{font-size:12px;color:#77818c;margin-bottom:12px}
+.rg-side-tip h3,.rg-progress-title{margin:0 0 12px;color:#86133f;font-size:17px}
+.rg-progress-line{height:12px;background:#eee8e8;border-radius:30px;overflow:hidden;margin:9px 0}
+.rg-progress-line span{display:block;width:80%;height:100%;background:linear-gradient(90deg,#24964c,#83c84b);border-radius:30px}
+.rg-progress-caption{display:flex;justify-content:space-between;font-size:13px;font-weight:750}
+.rg-side-tip{background:linear-gradient(145deg,#fff0dc,#fff9ed)}
+.rg-side-tip ul{padding:0 0 0 19px;margin:0;color:#475563;line-height:1.9;font-size:13px}
+.rg-side-tip li::marker{color:#29934d}
+.rg-edit-main{display:grid;gap:14px;min-width:0}
+.rg-section{border:1px solid var(--rg-border);border-radius:18px;overflow:hidden;background:linear-gradient(135deg,var(--rg-bg),#fff 85%);box-shadow:0 5px 16px rgba(76,43,53,.045)}
+.rg-section-head{display:flex;align-items:center;gap:10px;padding:11px 17px;background:var(--rg-head);border-bottom:1px solid var(--rg-border);color:var(--rg-ink);font-size:17px;font-weight:850}
+.rg-section-head .rg-icon{width:30px;height:30px;border-radius:9px;background:#fff9;display:grid;place-items:center;font-size:18px}
+.rg-section-body{padding:16px 18px 18px}
+.rg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 18px}
+.rg-field{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:14px;font-weight:750;color:#394a59}
+.rg-field input,.rg-field select,.rg-field textarea{width:100%;min-width:0;box-sizing:border-box;border:1px solid #cbd3dd;border-radius:10px;background:#fff;padding:10px 12px;min-height:43px;color:#273746;font:inherit;font-weight:450;outline:none;transition:.18s}
+.rg-field textarea{min-height:100px;resize:vertical;line-height:1.55}
+.rg-field input:focus,.rg-field select:focus,.rg-field textarea:focus{border-color:#a51b50;box-shadow:0 0 0 3px rgba(165,27,80,.12)}
+.rg-wide{grid-column:1/-1}
+.rg-required{color:#c52236}
+.rg-upload-row{display:flex;align-items:center;gap:15px;flex-wrap:wrap}
+.rg-upload-row .rg-field{flex:1;min-width:220px}
+.rg-help{font-size:12px;color:#788491;font-weight:450}
+.rg-actions{display:flex;justify-content:center;gap:14px;padding:5px 0 0}
+.rg-save,.rg-cancel{display:inline-flex;justify-content:center;align-items:center;min-width:190px;padding:13px 22px;border-radius:11px;font-size:15px;font-weight:850;text-decoration:none;cursor:pointer}
+.rg-save{border:0;color:#fff;background:linear-gradient(110deg,#8c123f,#c0225d);box-shadow:0 7px 18px rgba(140,18,63,.2)}
+.rg-save:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.rg-cancel{border:1px solid #a51b50;color:#941743;background:#fff}
+.rg-personal{--rg-bg:#fff8ee;--rg-head:linear-gradient(90deg,#ffe4ca,#fff3e8);--rg-border:#f0c69e;--rg-ink:#8d3a13}
+.rg-education{--rg-bg:#fff1f5;--rg-head:linear-gradient(90deg,#ffdce8,#fff0f5);--rg-border:#efbfd0;--rg-ink:#971747}
+.rg-family{--rg-bg:#fff8e8;--rg-head:linear-gradient(90deg,#ffe6b8,#fff5df);--rg-border:#efcf8e;--rg-ink:#87500b}
+.rg-location{--rg-bg:#fdf0fb;--rg-head:linear-gradient(90deg,#f3dafa,#fdf0fb);--rg-border:#dfbee7;--rg-ink:#7d318e}
+.rg-about{--rg-bg:#f2f9ed;--rg-head:linear-gradient(90deg,#dff0d0,#f1f8e9);--rg-border:#c6dfb0;--rg-ink:#36712c}
+@media(max-width:850px){.rg-edit-layout{grid-template-columns:1fr}.rg-edit-side{grid-template-columns:repeat(2,minmax(0,1fr))}.rg-photo-card{grid-row:span 2}}
+@media(max-width:600px){.rg-edit{padding:0 10px;margin:14px auto 30px}.rg-edit-head{padding:18px}.rg-edit-layout{gap:12px}.rg-edit-side{grid-template-columns:1fr 1fr;gap:10px}.rg-side-card{padding:13px}.rg-current-photo,.rg-photo-placeholder{width:112px;height:112px}.rg-section-body{padding:13px}.rg-grid{grid-template-columns:1fr;gap:12px}.rg-wide{grid-column:auto}.rg-actions{flex-direction:column}.rg-save,.rg-cancel{width:100%;box-sizing:border-box}.rg-section-head{font-size:15px;padding:10px 13px}}
+
+/* Unified Regar Shaadi compact laptop polish */
+.rg-edit{max-width:1320px;margin:14px auto 28px;padding:0 14px}
+.rg-edit-head{padding:16px 22px;margin-bottom:12px;border-radius:16px}
+.rg-edit-head h1{font-size:clamp(23px,2.2vw,30px);margin:7px 0 3px}
+.rg-edit-head p{font-size:13px;margin:3px 0}
+.rg-edit-layout{grid-template-columns:210px minmax(0,1fr);gap:13px}
+.rg-edit-side{gap:10px}
+.rg-side-card{padding:12px;border-radius:14px}
+.rg-current-photo,.rg-photo-placeholder{width:112px;height:112px;border-radius:15px}
+.rg-photo-title{font-size:14px}
+.rg-photo-note,.rg-help{font-size:11px}
+.rg-section{border-radius:14px;box-shadow:0 4px 13px rgba(76,43,53,.04)}
+.rg-section-head{padding:8px 13px;font-size:14px;gap:8px}
+.rg-section-head .rg-icon{width:27px;height:27px;font-size:15px;border-radius:8px}
+.rg-section-body{padding:11px 13px 13px}
+.rg-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px 12px}
+.rg-field{font-size:12px;gap:4px}
+.rg-field input,.rg-field select,.rg-field textarea{min-height:36px;padding:7px 9px;border-radius:8px;font-size:12px}
+.rg-field textarea{min-height:65px}
+.rg-actions{padding-top:2px}
+.rg-save,.rg-cancel{min-width:165px;padding:10px 18px;border-radius:9px;font-size:13px}
+.rg-progress-line{height:9px;margin:6px 0}
+.rg-side-tip h3,.rg-progress-title{font-size:14px;margin-bottom:8px}
+.rg-side-tip ul{font-size:11px;line-height:1.65}
+@media(max-width:900px){.rg-edit-layout{grid-template-columns:1fr}.rg-edit-side{grid-template-columns:repeat(2,minmax(0,1fr))}.rg-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.rg-edit{padding:0 10px;margin:12px auto 24px}.rg-grid{grid-template-columns:1fr}.rg-edit-side{grid-template-columns:1fr 1fr}.rg-section-body{padding:10px}.rg-actions{flex-direction:column}.rg-save,.rg-cancel{width:100%}}
+
+</style>
+
+<div class="rg-edit">
+  <header class="rg-edit-head">
+    <span class="rg-edit-kicker">💍 REGAR SHAADI · PROFILE SETTINGS</span>
+    <h1>✎ अपनी प्रोफाइल अपडेट करें</h1>
+    <p>अपनी जानकारी ध्यान से जाँचें और प्रोफाइल को बेहतर बनाएँ। आपके बदलाव Admin की मंजूरी के बाद सार्वजनिक होंगे।</p>
+    <p>लॉगिन ईमेल: <span class="rg-edit-email">{{ email }}</span></p>
+  </header>
+
+  <form method="post" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="rg-edit-layout">
+      <aside class="rg-edit-side">
+        <div class="rg-side-card rg-photo-card">
+          <div class="rg-photo-wrap">
+            {% if profile.photo %}
+              <img class="rg-current-photo" src="/uploads/{{ profile.photo }}" alt="मौजूदा प्रोफाइल फोटो">
+            {% else %}
+              <div class="rg-photo-placeholder">💐</div>
+            {% endif %}
+            <div class="rg-photo-title">प्रोफाइल फोटो</div>
+            <div class="rg-photo-note">JPG / PNG / WEBP · अधिकतम 4 MB</div>
+          </div>
+          <label class="rg-field">नई फोटो चुनें
+            <input type="file" name="photo" accept=".jpg,.jpeg,.png,.webp">
+          </label>
+          <div class="rg-help" style="margin-top:7px">फोटो बदलना वैकल्पिक है।</div>
+        </div>
+        <div class="rg-side-card">
+          <h3 class="rg-progress-title">प्रोफाइल पूर्णता</h3>
+          <div class="rg-progress-line"><span></span></div>
+          <div class="rg-progress-caption"><span>प्रोफाइल अपडेट रखें</span><strong>80%</strong></div>
+        </div>
+        <div class="rg-side-card rg-side-tip">
+          <h3>💡 सुझाव</h3>
+          <ul>
+            <li>सभी जरूरी जानकारी भरें</li>
+            <li>साफ और हाल की फोटो लगाएँ</li>
+            <li>सही संपर्क जानकारी दें</li>
+            <li>गोत्र की जानकारी जाँचें</li>
+          </ul>
+        </div>
+      </aside>
+
+      <main class="rg-edit-main">
+        <section class="rg-section rg-personal">
+          <div class="rg-section-head"><span class="rg-icon">👤</span> व्यक्तिगत जानकारी (Personal Details)</div>
+          <div class="rg-section-body"><div class="rg-grid">
+            <label class="rg-field">पूरा नाम <span class="rg-required">*</span><input name="name" required maxlength="100" value="{{ profile.name }}"></label>
+            <label class="rg-field">परिचय <span class="rg-required">*</span><select name="gender" required><option value="bride" {% if profile.gender == 'bride' %}selected{% endif %}>वधू</option><option value="groom" {% if profile.gender == 'groom' %}selected{% endif %}>वर</option></select></label>
+            <label class="rg-field">आयु <span class="rg-required">*</span><input type="number" name="age" min="18" max="100" required value="{{ profile.age }}"></label>
+            <label class="rg-field">मोबाइल नंबर <span class="rg-required">*</span><input name="mobile" required maxlength="20" value="{{ profile.mobile }}"></label>
+          </div></div>
+        </section>
+
+        <section class="rg-section rg-education">
+          <div class="rg-section-head"><span class="rg-icon">🎓</span> शहर, शिक्षा और पेशा (Education & Profession)</div>
+          <div class="rg-section-body"><div class="rg-grid">
+            <label class="rg-field">शहर<input name="city" value="{{ profile.city or '' }}"></label>
+            <label class="rg-field">राज्य<input name="state" value="{{ profile.state or '' }}"></label>
+            <label class="rg-field">शिक्षा<input name="education" value="{{ profile.education or '' }}"></label>
+            <label class="rg-field">पेशा<input name="profession" value="{{ profile.profession or '' }}"></label>
+          </div></div>
+        </section>
+
+        <section class="rg-section rg-family">
+          <div class="rg-section-head"><span class="rg-icon">👪</span> परिवार एवं गोत्र जानकारी (Family & Gotra Details)</div>
+          <div class="rg-section-body"><div class="rg-grid">
+            <label class="rg-field">अपना गोत्र<input name="gotra" value="{{ profile.gotra or '' }}"></label>
+            <label class="rg-field">पिता का गोत्र<input name="father_gotra" value="{{ profile.father_gotra|default('', true) }}"></label>
+            <label class="rg-field">माता का गोत्र<input name="mother_gotra" value="{{ profile.mother_gotra or '' }}"></label>
+            <label class="rg-field">दादी का गोत्र<input name="dadi_gotra" value="{{ profile.dadi_gotra or '' }}"></label>
+            <label class="rg-field">नानी का गोत्र<input name="nani_gotra" value="{{ profile.nani_gotra or '' }}"></label>
+          </div></div>
+        </section>
+
+        <section class="rg-section rg-location">
+          <div class="rg-section-head"><span class="rg-icon">📍</span> पता और स्थान (Location Details)</div>
+          <div class="rg-section-body">
+            <p style="margin:0;color:#5b5360;line-height:1.7">आपका शहर और राज्य ऊपर “शहर, शिक्षा और पेशा” सेक्शन में दिए गए हैं। वहीं बदलाव करें।</p>
+          </div>
+        </section>
+
+        <section class="rg-section rg-about">
+          <div class="rg-section-head"><span class="rg-icon">📝</span> अपने बारे में (About You)</div>
+          <div class="rg-section-body"><div class="rg-grid">
+            <label class="rg-field rg-wide">परिचय / परिवार के बारे में<textarea name="about" rows="4" maxlength="1000">{{ profile.about or '' }}</textarea><span class="rg-help">अधिकतम 1000 अक्षर।</span></label>
+          </div></div>
+        </section>
+
+        <div class="rg-actions">
+          <button class="rg-save" type="submit">💾 बदलाव सेव करें</button>
+          <a class="rg-cancel" href="/user/dashboard">✕ रद्द करें</a>
+        </div>
+      </main>
+    </div>
+  </form>
+</div>
+{% endblock %}

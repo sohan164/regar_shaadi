@@ -1,0 +1,21 @@
+/* Regar Shaadi: light-blue professional dashboard theme */
+:root{--ink:#203247;--muted:#62758a;--gold:#93633e;--cream:#edf6fc;--rose:#e5f1fa;--blue:#eaf4fb;--blue-line:#d4e5f2}
+body{background:#eaf4fb;color:var(--ink)}
+main{max-width:1320px}
+.admin-page{display:grid;gap:18px}
+.admin-top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 24px;background:linear-gradient(120deg,#dceefa,#f5faff);border:1px solid var(--blue-line);border-radius:16px}
+.admin-top h1{margin:2px 0;font-size:30px}.admin-kicker{margin:0;color:#47718f;font-size:12px;font-weight:700;letter-spacing:1.4px}.admin-sub{margin:3px 0;color:var(--muted)}
+.admin-jump{display:flex;flex-wrap:wrap;gap:9px;padding:10px 12px;background:#fff;border:1px solid var(--blue-line);border-radius:12px}
+.admin-jump a{padding:7px 13px;border-radius:8px;background:#eaf4fb;color:#315b78;text-decoration:none;font-weight:600}
+.admin-panel{padding:18px;background:#fff;border:1px solid var(--blue-line);border-radius:15px;box-shadow:0 5px 18px #315b780b;scroll-margin-top:12px}
+.admin-panel h2{margin:0 0 3px;font-size:22px}.admin-panel h3{margin:18px 0 10px}.admin-panel p{color:var(--muted)}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.admin-stats{grid-template-columns:repeat(5,minmax(110px,1fr));margin-bottom:10px}
+.admin-stats div{background:#edf6fc;border:1px solid #dcebf5;padding:13px 16px;border-radius:11px}
+.admin-stats b{color:#376b8e}.admin-note,.membership-rules{padding:10px 13px;background:#eff7fc;border-left:4px solid #78a9ca;border-radius:7px}
+.tablewrap{border:1px solid #e0ebf3}th{background:#e4f0f8;color:#294a63}td,th{border-bottom:1px solid #e8eff5;padding:9px 10px}
+.status-pill{display:inline-block;padding:3px 9px;border-radius:20px;background:#e8f2f8;color:#315c79;font-size:13px;font-weight:600}
+.premium-action{background:#dceefa;color:#244e6c;font-weight:700}
+.backup-list{margin-bottom:0}.btn{background:#426f91}.btn.secondary{background:#62758a}
+.profile,.formbox,.legal{border-color:#dceaf4}
+@media(max-width:800px){.admin-top{align-items:flex-start;flex-direction:column}.admin-stats{grid-template-columns:repeat(2,minmax(110px,1fr))}.admin-panel{padding:13px}.admin-jump{position:static}}

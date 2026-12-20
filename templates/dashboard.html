@@ -1,0 +1,188 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard | Regar Shaadi{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='admin-dashboard.css', v=20261220) }}">
+<div class="admin-shell">
+  <aside class="admin-sidebar">
+    <div class="admin-side-brand">💍 <span>REGAR SHAADI</span><small>ADMIN PANEL</small></div>
+    <nav class="admin-side-nav">
+      <a class="active" href="#overview">▦ <span>Dashboard</span></a>
+      <a href="#profiles">♙ <span>Profile Management</span></a>
+      <a href="#interests">♡ <span>Interest Requests</span></a>
+      <a href="#complaints">✉ <span>Complaints</span></a>
+      <a href="#membership">✦ <span>Membership</span></a>
+      <a href="#finance">₹ <span>Financial Summary</span></a>
+      <a href="#backups">▣ <span>Database Backup</span></a>
+      <form method="post" action="/admin/logout">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit">⇥ <span>Logout</span></button>
+      </form>
+    </nav>
+    <div class="admin-side-foot">Marriage Management<br>System</div>
+  </aside>
+
+  <div class="admin-main">
+    <div class="admin-topbar">
+      <div><span class="admin-eyebrow">WELCOME BACK</span><h1>Admin Dashboard</h1></div>
+      <a class="admin-home-link" href="/">View Website ↗</a>
+    </div>
+
+    <section class="admin-section" id="overview">
+      <div class="admin-section-heading"><div><span class="admin-eyebrow">OVERVIEW</span><h2>Dashboard Overview</h2></div></div>
+      <div class="admin-stat-grid">
+        {% for key,label,ico in [
+          ('total_members','Total Members','♙'),
+          ('verified_members','Verified Members','✓'),
+          ('pending_members','Pending Members','◷'),
+          ('rejected_members','Rejected Members','×'),
+          ('today_new_members','Today New Members','＋'),
+          ('interests_sent','Interests Sent','♡'),
+          ('interests_accepted','Interests Accepted','♥')
+        ] %}
+        <div class="admin-stat-card">
+          <div class="admin-stat-icon">{{ico}}</div>
+          <div class="admin-stat-number">{{dashboard_metrics[key]}}</div>
+          <div class="admin-stat-label">{{label}}</div>
+        </div>
+        {% endfor %}
+      </div>
+      <div class="admin-section-heading" style="margin-top:18px"><div><span class="admin-eyebrow">ACCOUNT STATUS</span><h2>Profile Status Breakdown</h2></div></div>
+      <div class="admin-stat-grid">
+        {% for s,n in counts.items() %}
+        <div class="admin-stat-card">
+          <div class="admin-stat-icon">{{ {'awaiting_otp':'✉','pending':'◷','approved':'✓','verified':'♙','rejected':'×'}.get(s,'•') }}</div>
+          <div class="admin-stat-number">{{n}}</div>
+          <div class="admin-stat-label">{{ {'awaiting_otp':'OTP Pending','pending':'Pending Approval','approved':'Approved','verified':'Verified','rejected':'Rejected'}.get(s,s|title) }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="admin-section" id="profiles">
+      <div class="admin-section-heading"><div><span class="admin-eyebrow">MEMBER DIRECTORY</span><h2>Profile Management</h2></div></div>
+      <div class="admin-panel">
+        <div class="admin-panel-head"><strong>Member Profiles</strong><span>Mobile numbers visible to Admin only</span></div>
+        <div class="tablewrap"><table><tr><th>Name / Age</th><th>Mobile Number</th><th>Email ID</th><th>Location</th><th>Status</th><th>Actions</th></tr>
+        {% for p in profiles if p.status != 'awaiting_otp' %}
+        <tr><td><b>{{p.name}}</b><br><small>{{p.age}} years</small></td><td>{{p.mobile}}</td><td>{{p.email or '—'}}</td><td>{{p.city}}, {{p.state}}</td><td><span class="admin-status status-{{p.status}}">{{p.status|title}}</span></td><td><a class="tiny" href="{{ url_for('admin_profile_detail', pid=p.id) }}">View Profile</a><br>{% for a,label in [('approved','Approve'),('rejected','Reject')] %}<form class="inline" method="post" action="/admin/profile/{{p.id}}/{{a}}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="tiny">{{label}}</button></form>{% endfor %}</td></tr>
+        {% else %}<tr><td colspan="6">No profiles available.</td></tr>{% endfor %}
+        </table></div>
+      </div>
+    </section>
+
+    <section class="admin-section" id="interests">
+      <div class="admin-section-heading"><div><span class="admin-eyebrow">CONNECTIONS</span><h2>Interest Requests</h2></div></div>
+      <div class="admin-info-strip">Admin approval के बाद Sender को Receiver का नंबर दिखेगा। Receiver के Accept करने पर ही Sender का नंबर Receiver को दिखेगा।</div>
+      <div class="admin-panel">
+        <div class="admin-panel-head"><strong>All Interest Requests</strong><span>New: {{interest_counts.new}} · Admin Approved: {{interest_counts.admin_approved}} · Accepted: {{interest_counts.accepted}} · Rejected: {{interest_counts.rejected}}</span></div>
+        <div class="tablewrap"><table><tr><th>Receiver Profile</th><th>Sender Profile</th><th>Request</th><th>Status / Action</th></tr>
+        {% for i in interests %}
+        <tr><td><b>{{i.profile_name}}</b><br>{{i.receiver_mobile}}</td><td><b>{{i.sender_display_name}}</b><br>{{i.sender_display_mobile}}</td><td>{{i.message or '—'}}<br><small>{{i.created_at}}</small></td><td><span class="admin-status">{{i.status|title}}</span><br>
+        {% if i.status == 'new' %}<form class="inline" method="post" action="/admin/interest/{{i.id}}/approved"><input type="hidden" name="csrf_token" value="{{csrf_token()}}"><button class="tiny">Approve</button></form>{% endif %}
+        {% if i.status not in ('rejected','accepted') %}<form class="inline" method="post" action="/admin/interest/{{i.id}}/rejected"><input type="hidden" name="csrf_token" value="{{csrf_token()}}"><button class="tiny secondary">Reject</button></form>{% endif %}
+        {% if i.status == 'accepted' %}<b>Receiver ने Accept किया — दोनों संपर्क साझा</b>{% endif %}</td></tr>
+        {% else %}<tr><td colspan="4">No interest requests yet.</td></tr>{% endfor %}
+        </table></div>
+      </div>
+    </section>
+
+    <section class="admin-section" id="complaints">
+      <div class="admin-section-heading"><div><span class="admin-eyebrow">MEMBER SUPPORT</span><h2>Complaint Management</h2></div></div>
+      <div class="admin-info-strip">Open: {{complaint_counts.open}} · In Progress: {{complaint_counts.in_progress}} · Resolved: {{complaint_counts.resolved}} · Closed: {{complaint_counts.rejected}}</div>
+      <div class="admin-panel">
+        <div class="admin-panel-head"><strong>Member Complaints</strong><span>Latest 200 complaints</span></div>
+        <div class="tablewrap"><table>
+          <tr><th>Member</th><th>Contact</th><th>Subject / Details</th><th>Date</th><th>Status / Action</th></tr>
+          {% for c in complaints %}
+          <tr>
+            <td><b>{{c.member_name or 'Member'}}</b><br><small>{{c.email}}</small></td>
+            <td>{{c.member_mobile or '—'}}</td>
+            <td><b>{{c.subject}}</b><br>{{c.message}}</td>
+            <td>{{c.created_at}}</td>
+            <td><span class="admin-status">{{ {'open':'Open','in_progress':'In Progress','resolved':'Resolved','rejected':'Closed'}.get(c.status,c.status|title) }}</span><br>
+              {% if c.status != 'in_progress' %}<form class="inline" method="post" action="{{url_for('update_complaint_status',complaint_id=c.id,status='in_progress')}}"><input type="hidden" name="csrf_token" value="{{csrf_token()}}"><button class="tiny">In Progress</button></form>{% endif %}
+              {% if c.status != 'resolved' %}<form class="inline" method="post" action="{{url_for('update_complaint_status',complaint_id=c.id,status='resolved')}}"><input type="hidden" name="csrf_token" value="{{csrf_token()}}"><button class="tiny admin-primary-btn">Resolve</button></form>{% endif %}
+              {% if c.status != 'rejected' %}<form class="inline" method="post" action="{{url_for('update_complaint_status',complaint_id=c.id,status='rejected')}}"><input type="hidden" name="csrf_token" value="{{csrf_token()}}"><button class="tiny secondary">Close</button></form>{% endif %}
+            </td>
+          </tr>
+          {% else %}<tr><td colspan="5">No complaints received yet.</td></tr>{% endfor %}
+        </table></div>
+      </div>
+    </section>
+
+    <section class="admin-section" id="membership">
+      <div class="admin-section-heading"><div><span class="admin-eyebrow">SUBSCRIPTIONS</span><h2>Membership Management</h2></div></div>
+      <div class="admin-info-strip">Premium: ₹199 / 90 दिन · अधिकतम 15 Interest प्रति माह और कुल 30। Payment Gateway अभी Coming Soon है। Admin टेस्ट/मैनुअल रूप से Premium सक्रिय कर सकता है।</div>
+      <div class="admin-panel">
+        <div class="admin-panel-head"><strong>Member Plans</strong><span>Premium access control</span></div>
+        <div class="tablewrap"><table><tr><th>Account Email</th><th>Plan</th><th>Premium Expiry</th><th>Sent Interest</th><th>Action</th></tr>
+        {% for m in members %}<tr><td>{{m.email}}</td><td><span class="admin-status">{{m.membership_type|title}}</span></td><td>{{m.premium_expires_at or '—'}}</td><td>{{m.interest_count}}</td><td><form method="post" action="/admin/membership/{{m.id}}/grant-premium"><input type="hidden" name="csrf_token" value="{{csrf_token()}}"><button class="tiny admin-primary-btn">Grant Premium 90 Days</button></form></td></tr>
+        {% else %}<tr><td colspan="5">No user accounts.</td></tr>{% endfor %}
+        </table></div>
+      </div>
+    </section>
+
+
+    <section class="admin-section" id="finance">
+      <div class="admin-section-heading"><div><span class="admin-eyebrow">PREMIUM REVENUE</span><h2>Financial Summary</h2></div></div>
+      <div class="admin-info-strip">यहाँ केवल Admin द्वारा दर्ज किए गए वास्तविक प्राप्त भुगतान जुड़ेंगे। मुफ्त में दिए गए Premium की राशि कमाई में शामिल नहीं होगी। वित्तीय वर्ष अप्रैल से मार्च तक है।</div>
+      <div class="admin-stat-grid admin-finance-grid">
+        <div class="admin-stat-card finance-total"><div class="admin-stat-icon">₹</div><div class="admin-stat-number">₹{{ '%.2f'|format(financial_metrics.total / 100) }}</div><div class="admin-stat-label">Total Earning</div></div>
+        <div class="admin-stat-card finance-month"><div class="admin-stat-icon">▣</div><div class="admin-stat-number">₹{{ '%.2f'|format(financial_metrics.last_month / 100) }}</div><div class="admin-stat-label">Last Month Earning</div></div>
+        <div class="admin-stat-card finance-six"><div class="admin-stat-icon">↗</div><div class="admin-stat-number">₹{{ '%.2f'|format(financial_metrics.last_six_months / 100) }}</div><div class="admin-stat-label">Last 6 Months Earning</div></div>
+        <div class="admin-stat-card finance-year"><div class="admin-stat-icon">▤</div><div class="admin-stat-number">₹{{ '%.2f'|format(financial_metrics.financial_year / 100) }}</div><div class="admin-stat-label">Current Financial Year Earning</div></div>
+      </div>
+
+      <div class="admin-panel admin-payment-entry">
+        <div class="admin-panel-head"><strong>＋ Record Real Premium Payment</strong><span>Payment Gateway: Coming Soon</span></div>
+        <form method="post" action="{{ url_for('add_premium_payment') }}" class="admin-payment-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label>Member Account
+            <select name="user_id" required>
+              <option value="">Select member email</option>
+              {% for m in members %}<option value="{{m.id}}">{{m.email}}</option>{% endfor %}
+            </select>
+          </label>
+          <label>Amount (₹)
+            <input type="number" name="amount" min="1" max="1000000" step="0.01" value="199" required>
+          </label>
+          <label>Payment Date
+            <input type="date" name="paid_at" value="{{today_iso}}" required>
+          </label>
+          <label>Payment Method
+            <select name="method" required>
+              <option value="upi">UPI</option><option value="cash">Cash</option><option value="bank">Bank Transfer</option><option value="other">Other</option>
+            </select>
+          </label>
+          <label>Transaction Reference (optional)
+            <input type="text" name="reference" maxlength="100" placeholder="UPI / receipt reference">
+          </label>
+          <label>Note (optional)
+            <input type="text" name="note" maxlength="300" placeholder="Payment details">
+          </label>
+          <div class="admin-payment-submit"><button type="submit" class="btn admin-primary-btn">Save Payment</button></div>
+        </form>
+      </div>
+
+      <div class="admin-panel" style="margin-top:14px">
+        <div class="admin-panel-head"><strong>Recent Payment Records</strong><span>Latest 100 entries</span></div>
+        <div class="tablewrap"><table><tr><th>Member</th><th>Email</th><th>Amount</th><th>Date</th><th>Method</th><th>Reference / Note</th></tr>
+          {% for p in payments %}
+          <tr><td>{{p.member_name or '—'}}</td><td>{{p.email}}</td><td><b>₹{{'%.2f'|format(p.amount_paise / 100)}}</b></td><td>{{p.paid_at}}</td><td>{{p.method|upper}}</td><td>{{p.reference or '—'}}{% if p.note %}<br><small>{{p.note}}</small>{% endif %}</td></tr>
+          {% else %}<tr><td colspan="6">No payment records yet. Add a real payment above.</td></tr>{% endfor %}
+        </table></div>
+      </div>
+    </section>
+
+    <section class="admin-section" id="backups">
+      <div class="admin-section-heading"><div><span class="admin-eyebrow">DATA SAFETY</span><h2>Database Backups</h2></div></div>
+      <div class="admin-panel admin-backup-panel">
+        <div><strong>Automatic Backup</strong><p>Automatic backup runs daily. Latest 30 ZIP backups are retained, including the database and uploaded photos.</p></div>
+        <form method="post" action="/admin/backup"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn admin-primary-btn">＋ Create Backup Now</button></form>
+        <ul>{% for b in backups %}<li>{{b.name}}</li>{% else %}<li>No backups available yet.</li>{% endfor %}</ul>
+      </div>
+    </section>
+    <div class="admin-footer-note">Regar Shaadi · Admin Management System</div>
+  </div>
+</div>
+{% endblock %}

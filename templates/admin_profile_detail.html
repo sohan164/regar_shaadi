@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}Full Profile Review | Regar Shaadi{% endblock %}
+{% block content %}
+<style>
+.pr-wrap{max-width:1480px;margin:20px auto 34px;padding:0 20px;color:#17243a}
+.pr-top{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:14px 18px;margin-bottom:14px;background:linear-gradient(100deg,#fff0f2,#fff9f3);border:1px solid #f1d9df;border-radius:14px}
+.pr-title{margin:0;color:#9c123f;font-size:clamp(22px,2.4vw,30px);font-weight:850}.pr-sub{margin:5px 0 0;color:#586477;font-size:14px}
+.pr-back{white-space:nowrap;text-decoration:none;padding:10px 15px;border:1px solid #a7194b;border-radius:9px;color:#8f123c;background:white;font-weight:750}
+.pr-grid{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(310px,.95fr);gap:18px;align-items:start}
+.pr-main{min-width:0;display:grid;gap:13px}.pr-card,.pr-side{background:#fff;border:1px solid #dce2eb;border-radius:13px;box-shadow:0 5px 18px rgba(31,41,55,.07);overflow:hidden}
+.pr-card-head{padding:10px 14px;font-size:16px;font-weight:850;border-bottom:1px solid #e4e8ef;color:#8e123d;background:linear-gradient(90deg,#fce8f0,#fff4f7)}
+.pr-card-head.blue{color:#174c80;background:linear-gradient(90deg,#e4f1ff,#f5faff)}.pr-card-head.green{color:#17603b;background:linear-gradient(90deg,#e8f7df,#f7fff2)}.pr-card-head.gold{color:#80500b;background:linear-gradient(90deg,#fff0d2,#fffaf0)}.pr-card-head.purple{color:#702b83;background:linear-gradient(90deg,#f2e2f8,#fcf6ff)}
+.pr-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;padding:7px 12px 10px}.pr-field{display:grid;grid-template-columns:minmax(112px,.82fr) minmax(0,1.18fr);align-items:center;min-height:43px;border-bottom:1px solid #e6eaf0;min-width:0}.pr-label{font-size:12px;font-weight:800;color:#586579;padding:8px;background:#f3f6fa}.pr-value{font-size:14px;font-weight:650;color:#182338;padding:8px 10px;overflow-wrap:anywhere}.pr-wide{grid-column:1/-1}.pr-about{padding:13px 16px;min-height:62px;white-space:pre-wrap;overflow-wrap:anywhere;font-weight:600}
+.pr-side{position:sticky;top:12px;padding:12px}.pr-photo-head{margin:-12px -12px 12px;padding:12px 14px;background:linear-gradient(90deg,#9d1244,#700d34);color:#fff;font-weight:850;font-size:16px;border-radius:12px 12px 0 0}.pr-photo{display:block;width:100%;height:clamp(300px,42vw,490px);object-fit:contain;background:#f5f6f8;border-radius:10px}.pr-empty{padding:70px 10px;text-align:center;background:#f5f6f8;border-radius:10px;color:#687386}.pr-original{display:block;text-align:center;margin:9px 0 13px;color:#8d1741;font-weight:750;font-size:13px}
+.pr-status{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;margin-top:8px;border-radius:9px;background:#fbedf3;color:#79113a;font-weight:800}.pr-pill{padding:5px 11px;border-radius:30px;background:#fff1c7;color:#8b5b00;font-size:13px}.pr-meta{display:grid;gap:7px;padding:11px 4px;color:#485568;font-size:13px;border-bottom:1px solid #e6eaf0}.pr-actions-title{font-weight:850;color:#711238;margin:12px 0 9px}.pr-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pr-actions form{margin:0}.pr-actions button{width:100%;border:0;border-radius:8px;padding:11px 7px;color:white;font-weight:850;cursor:pointer}.pr-approve{background:#19834b}.pr-verify{background:#1767b1}.pr-reject{background:#c52e3d}.pr-pending{background:#626b79}
+@media(max-width:900px){.pr-grid{grid-template-columns:minmax(0,1fr)}.pr-side{position:static;grid-row:1}.pr-photo{height:360px;max-width:100%;margin:auto}.pr-side{max-width:520px;width:100%;justify-self:center}}
+@media(max-width:600px){.pr-wrap{padding:0 10px;margin-top:12px}.pr-top{align-items:flex-start;flex-direction:column}.pr-fields{grid-template-columns:1fr}.pr-wide{grid-column:auto}.pr-field{grid-template-columns: minmax(105px,.8fr) minmax(0,1.2fr)}.pr-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.pr-photo{height:320px}}
+</style>
+<section class="pr-wrap">
+  <header class="pr-top"><div><h1 class="pr-title">Full Profile Review (प्रोफाइल समीक्षा)</h1><p class="pr-sub">Review the submitted details and original photo before approving this profile.</p></div><a class="pr-back" href="{{ url_for('dashboard') }}">← Back to Dashboard</a></header>
+  <div class="pr-grid">
+    <main class="pr-main">
+      <section class="pr-card"><h2 class="pr-card-head">♙ मूल जानकारी (Basic Information)</h2><div class="pr-fields">
+        <div class="pr-field"><span class="pr-label">पूरा नाम / Name</span><span class="pr-value">{{ profile.name or '—' }}</span></div>
+        <div class="pr-field"><span class="pr-label">लिंग / Gender</span><span class="pr-value">{{ profile.gender|title if profile.gender else '—' }}</span></div>
+        <div class="pr-field"><span class="pr-label">उम्र / Age</span><span class="pr-value">{{ profile.age or '—' }}</span></div>
+        <div class="pr-field"><span class="pr-label">मोबाइल / Mobile</span><span class="pr-value">{{ profile.mobile or '—' }}</span></div>
+        <div class="pr-field"><span class="pr-label">ईमेल / Email</span><span class="pr-value">{{ profile.email or '—' }}</span></div>
+        <div class="pr-field"><span class="pr-label">शहर / जिला</span><span class="pr-value">{{ profile.city or '—' }}</span></div>
+        <div class="pr-field"><span class="pr-label">राज्य / State</span><span class="pr-value">{{ profile.state or '—' }}</span></div>
+        <div class="pr-field"><span class="pr-label">वैवाहिक स्थिति</span><span class="pr-value">{{ profile.marital_status or '—' }}</span></div>
+        <div class="pr-field"><span class="pr-label">प्रोफाइल किसके लिए</span><span class="pr-value">{{ profile.created_for or 'self' }}</span></div>
+        <div class="pr-field"><span class="pr-label">किसने बनाई / Created By</span><span class="pr-value">{{ profile.created_by_name or '—' }}</span></div>
+      </div></section>
+      <section class="pr-card"><h2 class="pr-card-head blue">🎓 शिक्षा एवं व्यवसाय (Education &amp; Profession)</h2><div class="pr-fields">
+        <div class="pr-field"><span class="pr-label">शिक्षा / Education</span><span class="pr-value">{{ profile.education or '—' }}</span></div>
+        <div class="pr-field"><span class="pr-label">व्यवसाय / Profession</span><span class="pr-value">{{ profile.profession or '—' }}</span></div>
+      </div></section>
+      <section class="pr-card"><h2 class="pr-card-head green">♧ गोत्र जानकारी (Gotra Information)</h2><div class="pr-fields">
+        <div class="pr-field"><span class="pr-label">स्वयं का गोत्र</span><span class="pr-value">{{ profile.gotra or '—' }}</span></div>
+        <div class="pr-field"><span class="pr-label">पिता का गोत्र</span><span class="pr-value">{{ profile.father_gotra or '—' }}</span></div>
+        <div class="pr-field"><span class="pr-label">माता का गोत्र</span><span class="pr-value">{{ profile.mother_gotra or '—' }}</span></div>
+        <div class="pr-field"><span class="pr-label">दादी का गोत्र</span><span class="pr-value">{{ profile.dadi_gotra or '—' }}</span></div>
+        <div class="pr-field"><span class="pr-label">नानी का गोत्र</span><span class="pr-value">{{ profile.nani_gotra or '—' }}</span></div>
+      </div></section>
+      <section class="pr-card"><h2 class="pr-card-head gold">⌂ परिवार की जानकारी (Family Details)</h2><div class="pr-fields">
+        <div class="pr-field"><span class="pr-label">प्रोफाइल किसके लिए</span><span class="pr-value">{{ profile.created_for or 'self' }}</span></div>
+        <div class="pr-field"><span class="pr-label">संपर्क व्यक्ति</span><span class="pr-value">{{ profile.created_by_name or '—' }}</span></div>
+      </div></section>
+      <section class="pr-card"><h2 class="pr-card-head purple">ⓘ अपने बारे में (About)</h2><div class="pr-about">{{ profile.about or '—' }}</div></section>
+    </main>
+    <aside class="pr-side">
+      <div class="pr-photo-head">▣ प्रोफाइल फोटो (Profile Photo)</div>
+      {% if profile.photo %}<a href="{{ url_for('uploaded', name=profile.photo) }}" target="_blank" rel="noopener"><img class="pr-photo" src="{{ url_for('uploaded', name=profile.photo) }}" alt="Original profile photo"></a><a class="pr-original" href="{{ url_for('uploaded', name=profile.photo) }}" target="_blank" rel="noopener">Open original photo ↗</a>{% else %}<div class="pr-empty">No profile photo was uploaded.</div>{% endif %}
+      <div class="pr-status"><span>◉ वर्तमान स्थिति (Current Status)</span><span class="pr-pill">● {{ profile.status|title }}</span></div>
+      <div class="pr-meta"><span>▦ Profile ID: #{{ profile.id }}</span><span>◷ Submitted: {{ profile.created_at or '—' }}</span></div>
+      <h3 class="pr-actions-title">Admin Decision</h3><div class="pr-actions">
+        {% for action,label in [('approved','✓ Approve'),('verified','⬡ Verify'),('rejected','✕ Reject'),('pending','↻ Keep Pending')] %}
+          <form method="post" action="{{ url_for('profile_action', pid=profile.id, action=action) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="{% if action == 'approved' %}pr-approve{% elif action == 'verified' %}pr-verify{% elif action == 'rejected' %}pr-reject{% else %}pr-pending{% endif %}" type="submit">{{ label }}</button></form>
+        {% endfor %}
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}

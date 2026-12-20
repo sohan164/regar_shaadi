@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}Regar Shaadi | रेगर समाज वैवाहिक मंच{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='homepage.css') }}">
+</head>
+<body class="regar-site">
+<header class="site-header">
+  <a class="brand" href="/"><span class="brand-mark">💍</span><span><b>Regar Shaadi</b><small>Regar Samaj Matrimonial Portal</small></span></a>
+  <div class="header-actions">
+    <div class="language-switch"><a href="/">हिंदी</a><span>|</span><a href="/">English</a></div>
+    {% if session.get('admin_id') %}
+      <a href="/admin/dashboard">Admin Dashboard</a>
+    {% elif session.get('user_id') %}
+      <a href="/user/dashboard">मेरा डैशबोर्ड</a>
+    {% else %}
+      <a class="header-link" href="/login">Login</a>
+      <a class="header-register" href="/register">Register</a>
+    {% endif %}
+  </div>
+</header>
+<nav class="main-nav">
+  <a href="/">⌂ <span>Home</span></a>
+  <a href="/search-profiles">Search Profiles</a>
+  <a href="/login">Membership</a>
+  <a href="/#featured">Success Stories</a>
+  <a href="/privacy">About / Privacy</a>
+  <a href="/terms">Help / Terms</a>
+</nav>
+<main class="site-main">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="site-footer">© 2026 Regar Shaadi · रेगर समाज के लिए वैवाहिक परिचय मंच</footer>
+</body>
+</html>

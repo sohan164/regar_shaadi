@@ -1,0 +1,188 @@
+{% extends 'base.html' %}
+{% block title %}परिवार की प्रोफाइल बनाएँ | Regar Shaadi{% endblock %}
+{% block content %}
+<style>
+/* Regar Shaadi - colorful single-page registration design */
+.rs-register{max-width:1240px;margin:24px auto 46px;padding:0 18px;color:#24384a}
+.rs-register *{box-sizing:border-box}
+.rs-register .rs-hero{position:relative;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:25px 30px;margin-bottom:16px;border-radius:20px;background:linear-gradient(115deg,#7d123b 0%,#a91e54 48%,#d36b79 100%);color:#fff;overflow:hidden;box-shadow:0 12px 28px rgba(115,18,57,.18)}
+.rs-register .rs-hero:after{content:"💍";position:absolute;right:8%;top:-20px;font-size:130px;opacity:.10;transform:rotate(-18deg)}
+.rs-register .rs-hero h1{position:relative;z-index:1;margin:0 0 8px;color:#fff;font-size:clamp(25px,3vw,35px);line-height:1.25}
+.rs-register .rs-hero p{position:relative;z-index:1;margin:0;color:#ffedf3;font-size:15px;line-height:1.7;max-width:760px}
+.rs-register .rs-hero-mark{position:relative;z-index:1;flex:0 0 76px;width:76px;height:76px;display:grid;place-items:center;border-radius:22px;background:#ffffff20;border:1px solid #ffffff65;color:#fff;font-size:37px;box-shadow:inset 0 1px 0 #ffffff45}
+.rs-register .rs-account{margin:0 0 16px;padding:13px 17px;background:linear-gradient(90deg,#fff8e9,#fff);border:1px solid #f1d9a8;border-left:5px solid #d79a27;border-radius:12px;color:#5e5860;font-size:14px;line-height:1.7}
+.rs-register .rs-account strong{color:#7c173c;overflow-wrap:anywhere}
+.rs-register .rs-form{display:grid;grid-template-columns:minmax(0,1fr);gap:15px;align-items:start}
+.rs-register .rs-main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;min-width:0}
+.rs-register .rs-panel{background:#fff;border:1px solid var(--rs-border);border-radius:17px;overflow:hidden;box-shadow:0 7px 20px rgba(37,55,75,.065);min-width:0}
+.rs-register .rs-panel-head{display:flex;align-items:center;gap:11px;padding:13px 17px;background:var(--rs-head);border-bottom:1px solid var(--rs-border);color:var(--rs-ink);font-size:16px;font-weight:850}
+.rs-register .rs-panel-head .rs-icon{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border-radius:11px;background:#ffffffc9;box-shadow:0 2px 7px #0000000c;font-size:20px}
+.rs-register .rs-panel-body{padding:17px}
+.rs-register .rs-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
+.rs-register .rs-field{display:flex;flex-direction:column;gap:7px;min-width:0;color:#34495a;font-size:14px;font-weight:750}
+.rs-register .rs-field input,.rs-register .rs-field select,.rs-register .rs-field textarea{width:100%;min-width:0;min-height:45px;padding:10px 12px;border:1px solid #d1d9e2;border-radius:10px;background:#fff;color:#263c4d;font:inherit;font-weight:450;outline:none;transition:border-color .15s,box-shadow .15s}
+.rs-register .rs-field textarea{min-height:112px;resize:vertical;line-height:1.6}
+.rs-register .rs-field input:focus,.rs-register .rs-field select:focus,.rs-register .rs-field textarea:focus{border-color:#a51d50;box-shadow:0 0 0 3px rgba(165,29,80,.12)}
+.rs-register .rs-field input[type=file]{padding:9px;background:#fffafc}
+.rs-register .rs-required{color:#c52236}
+.rs-register .rs-wide{grid-column:1/-1}
+.rs-register .rs-photo{grid-column:1/-1;border-color:#e8c5d2;background:linear-gradient(120deg,#fff7fa,#fff)}
+.rs-register .rs-photo .rs-panel-head{background:linear-gradient(90deg,#f8dce7,#fff0f5)}
+.rs-register .rs-photo .rs-panel-body{display:grid;grid-template-columns:115px minmax(0,1fr);gap:18px;align-items:center}
+.rs-register .rs-photo .rs-photo-preview{width:105px;height:105px;margin:0 auto;display:grid;place-items:center;border-radius:20px;background:linear-gradient(145deg,#f8dce7,#ffe9c9);border:2px dashed #d58ba6;color:#94143d;font-size:45px}
+.rs-register .rs-photo-note{margin:9px 0 0;padding:10px 12px;border-radius:9px;background:#fff2d9;color:#77551d;font-size:13px;line-height:1.55}
+.rs-register .rs-choice{display:flex;flex-wrap:wrap;gap:12px 24px}
+.rs-register .rs-choice label{display:flex;align-items:center;gap:8px;padding:10px 13px;border:1px solid #d8e4ee;border-radius:9px;background:#fbfdff;font-weight:600}
+.rs-register input[type=checkbox],.rs-register input[type=radio]{width:17px;height:17px;accent-color:#94143d;flex:0 0 auto}
+.rs-register .rs-consents{grid-column:1/-1;display:grid;gap:12px;padding:16px;background:linear-gradient(110deg,#f0f8ec,#fff);border:1px solid #cfe2c5;border-radius:14px}
+.rs-register .rs-consents label{display:flex;align-items:flex-start;gap:10px;color:#435b6b;font-size:14px;line-height:1.6}
+.rs-register .rs-submit{grid-column:1/-1;display:flex;justify-content:center;padding:4px 0}
+.rs-register .rs-submit button{min-height:51px;min-width:260px;padding:13px 30px;border:0;border-radius:12px;background:linear-gradient(105deg,#86143f,#bd285f);color:#fff;font-size:16px;font-weight:850;cursor:pointer;box-shadow:0 8px 18px rgba(148,20,61,.22);transition:transform .15s,filter .15s}
+.rs-register .rs-submit button:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.rs-register .rs-help{margin:8px 0 0;color:#6a7d89;font-size:12px}
+.rs-register .rs-profilefor{--rs-border:#e9c5d3;--rs-head:linear-gradient(90deg,#f9e0e9,#fff3f6);--rs-ink:#8d1744}
+.rs-register .rs-personal{--rs-border:#f0d2a5;--rs-head:linear-gradient(90deg,#ffedcf,#fff8eb);--rs-ink:#8b5411}
+.rs-register .rs-gotra{--rs-border:#c9dfef;--rs-head:linear-gradient(90deg,#dceefa,#f1f8ff);--rs-ink:#1c5b83}
+.rs-register .rs-about{--rs-border:#cce2c3;--rs-head:linear-gradient(90deg,#e1f1d9,#f5fbf1);--rs-ink:#39732f}
+@media(max-width:760px){.rs-register .rs-main{grid-template-columns:1fr}.rs-register .rs-photo{grid-column:auto}}
+@media(max-width:600px){.rs-register{margin:14px auto 28px;padding:0 11px}.rs-register .rs-hero{padding:18px;border-radius:15px}.rs-register .rs-hero-mark{flex-basis:52px;width:52px;height:52px;font-size:25px;border-radius:15px}.rs-register .rs-hero p{font-size:13px}.rs-register .rs-panel-head{font-size:15px;padding:10px 12px}.rs-register .rs-panel-body{padding:13px}.rs-register .rs-fields{grid-template-columns:1fr;gap:12px}.rs-register .rs-wide{grid-column:auto}.rs-register .rs-photo .rs-panel-body{grid-template-columns:78px minmax(0,1fr);gap:12px;padding:12px}.rs-register .rs-photo .rs-photo-preview{width:72px;height:78px;font-size:34px;border-radius:14px}.rs-register .rs-submit{display:block}.rs-register .rs-submit button{width:100%;min-width:0}.rs-register .rs-consents{padding:13px}}
+
+/* Unified Regar Shaadi compact laptop polish */
+.rs-register{max-width:1320px;margin:14px auto 28px;padding:0 14px}
+.rs-register .rs-hero{padding:17px 24px;margin-bottom:11px;border-radius:16px}
+.rs-register .rs-hero-mark{width:58px;height:58px;flex-basis:58px;font-size:29px;border-radius:16px}
+.rs-register .rs-hero h1{font-size:clamp(23px,2.2vw,30px);margin-bottom:4px}
+.rs-register .rs-hero p{font-size:13px;line-height:1.45}
+.rs-register .rs-account{padding:9px 13px;margin-bottom:11px;font-size:12px}
+.rs-register .rs-form{gap:11px}
+.rs-register .rs-main{grid-template-columns:minmax(220px,.72fr) minmax(0,1.28fr);gap:11px}
+.rs-register .rs-panel{border-radius:13px;box-shadow:0 5px 14px rgba(37,55,75,.055)}
+.rs-register .rs-panel-head{padding:9px 13px;font-size:14px;gap:8px}
+.rs-register .rs-panel-head .rs-icon{width:29px;height:29px;flex-basis:29px;font-size:16px;border-radius:8px}
+.rs-register .rs-panel-body{padding:11px 13px}
+.rs-register .rs-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px 12px}
+.rs-register .rs-field{font-size:12px;gap:4px}
+.rs-register .rs-field input,.rs-register .rs-field select,.rs-register .rs-field textarea{min-height:36px;padding:7px 9px;border-radius:8px;font-size:12px}
+.rs-register .rs-field textarea{min-height:64px}
+.rs-register .rs-photo .rs-panel-body{grid-template-columns:74px minmax(0,1fr);gap:12px}
+.rs-register .rs-photo .rs-photo-preview{width:68px;height:68px;font-size:31px;border-radius:14px}
+.rs-register .rs-photo-note{margin-top:5px;padding:6px 9px;font-size:11px}
+.rs-register .rs-consents{padding:10px 13px;gap:7px;border-radius:11px}
+.rs-register .rs-consents label{font-size:11px;line-height:1.4}
+.rs-register .rs-submit button{min-height:42px;min-width:230px;padding:9px 22px;font-size:14px;border-radius:10px}
+.rs-register .rs-help{font-size:10px;margin-top:4px}
+@media(min-width:1100px){
+ .rs-register .rs-profilefor{grid-column:1}
+ .rs-register .rs-personal{grid-column:2}
+ .rs-register .rs-gotra{grid-column:1}
+ .rs-register .rs-about{grid-column:2}
+}
+@media(max-width:900px){.rs-register .rs-main{grid-template-columns:1fr}.rs-register .rs-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.rs-register .rs-fields{grid-template-columns:1fr}.rs-register .rs-hero{padding:15px}.rs-register .rs-photo .rs-panel-body{grid-template-columns:64px minmax(0,1fr)}}
+
+</style>
+
+<section class="rs-register">
+  <div class="rs-hero">
+    <div>
+      <h1>वैवाहिक प्रोफाइल बनाएँ</h1>
+      <p>अपनी या अपने परिवार के सदस्य की वैवाहिक प्रोफाइल बनाएँ। सभी आवश्यक जानकारी ध्यान से भरें।</p>
+    </div>
+    <div class="rs-hero-mark" aria-hidden="true">♥</div>
+  </div>
+
+  <p class="rs-account">लॉगिन ईमेल: <strong>{{ email }}</strong><br>आप स्वयं या परिवार के सदस्य के लिए प्रोफाइल बना सकते हैं।</p>
+
+  <form method="post" enctype="multipart/form-data" class="rs-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <aside class="rs-panel rs-photo">
+      <div class="rs-panel-head"><span class="rs-icon">📸</span>प्रोफाइल फोटो (Profile Photo)</div>
+      <div class="rs-panel-body">
+        <div class="rs-photo-preview" aria-hidden="true">👤</div>
+        <div class="rs-photo-content">
+          <label class="rs-field">फोटो चुनें
+            <input type="file" name="photo" accept=".jpg,.jpeg,.png,.webp">
+          </label>
+          <p class="rs-help">JPG / PNG / WEBP, अधिकतम 4 MB। साफ और वर्तमान फोटो अपलोड करें।</p>
+          <p class="rs-photo-note">आपकी फोटो प्रोफाइल को पहचानने में मदद करेगी।</p>
+        </div>
+      </div>
+    </aside>
+
+    <div class="rs-main">
+      <section class="rs-panel rs-profilefor">
+        <div class="rs-panel-head"><span class="rs-icon">💑</span>01. प्रोफाइल किसके लिए है? (Profile For)</div>
+        <div class="rs-panel-body">
+          <label class="rs-field">प्रोफाइल किसके लिए है? <span class="rs-required">*</span>
+            <select name="created_for" required>
+              <option value="self">स्वयं (Self)</option><option value="father">पिता (Father)</option><option value="mother">माता (Mother)</option><option value="sister">बहन (Sister)</option><option value="brother">भाई (Brother)</option><option value="son">बेटा (Son)</option><option value="daughter">बेटी (Daughter)</option><option value="relative">अन्य रिश्तेदार (Other Relative)</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <section class="rs-panel rs-personal">
+        <div class="rs-panel-head"><span class="rs-icon">👤</span>02. व्यक्तिगत जानकारी (Personal Information)</div>
+        <div class="rs-panel-body rs-fields">
+          <label class="rs-field">प्रोफाइल बनाने वाले का नाम
+            <input name="created_by_name" maxlength="100" placeholder="अपना नाम लिखें">
+          </label>
+          <label class="rs-field">पूरा नाम <span class="rs-required">*</span>
+            <input name="name" required maxlength="100" placeholder="पूरा नाम लिखें">
+          </label>
+          <label class="rs-field">परिचय <span class="rs-required">*</span>
+            <select name="gender" required><option value="">चुनें</option><option value="bride">वधू (Bride)</option><option value="groom">वर (Groom)</option></select>
+          </label>
+          <label class="rs-field">आयु (18 से 100 वर्ष) <span class="rs-required">*</span>
+            <input type="number" name="age" min="18" max="100" required placeholder="उम्र लिखें">
+          </label>
+          <label class="rs-field">संपर्क मोबाइल नंबर <span class="rs-required">*</span>
+            <input name="mobile" required maxlength="20" inputmode="tel" placeholder="मोबाइल नंबर लिखें">
+          </label>
+          <label class="rs-field">शहर (City)
+            <input name="city" placeholder="शहर का नाम">
+          </label>
+          <label class="rs-field">राज्य (State)
+            <input name="state" placeholder="राज्य का नाम">
+          </label>
+          <label class="rs-field">शिक्षा (Education)
+            <input name="education" placeholder="शिक्षा का विवरण">
+          </label>
+          <label class="rs-field">पेशा (Profession)
+            <input name="profession" placeholder="व्यवसाय / नौकरी">
+          </label>
+        </div>
+      </section>
+
+      <section class="rs-panel rs-gotra">
+        <div class="rs-panel-head"><span class="rs-icon">🌳</span>03. गोत्र विवरण (Gotra Details)</div>
+        <div class="rs-panel-body rs-fields">
+          <label class="rs-field">अपना गोत्र (Own Gotra)<input name="gotra" placeholder="अपना गोत्र लिखें"></label>
+          <label class="rs-field">पिता का गोत्र (Father's Gotra)<input name="father_gotra" placeholder="पिता का गोत्र लिखें"></label>
+          <label class="rs-field">माता का गोत्र (Mother's Gotra)<input name="mother_gotra" placeholder="माता का गोत्र लिखें"></label>
+          <label class="rs-field">दादी का गोत्र (Dadi's Gotra)<input name="dadi_gotra" placeholder="दादी का गोत्र लिखें"></label>
+          <label class="rs-field">नानी का गोत्र (Nani's Gotra)<input name="nani_gotra" placeholder="नानी का गोत्र लिखें"></label>
+        </div>
+      </section>
+
+      <section class="rs-panel rs-about">
+        <div class="rs-panel-head"><span class="rs-icon">📝</span>04. अपने बारे में (About Myself)</div>
+        <div class="rs-panel-body">
+          <label class="rs-field">संक्षिप्त परिचय
+            <textarea name="about" rows="4" maxlength="1000" placeholder="अपने स्वभाव, रुचियों, परिवार और अपेक्षाओं के बारे में लिखें।"></textarea>
+          </label>
+          <p class="rs-help">अधिकतम 1000 अक्षर।</p>
+        </div>
+      </section>
+
+      <div class="rs-consents">
+        <label><input type="checkbox" name="consent" required> <span>मैंने Privacy Policy और Terms &amp; Conditions पढ़ ली हैं और उनसे सहमत हूँ। <b class="rs-required">*</b></span></label>
+        <label><input type="checkbox" name="creator_consent" required> <span>मैं पुष्टि करता/करती हूँ कि यह मेरी अपनी प्रोफाइल है या जिस परिवार के सदस्य की प्रोफाइल बना रहा/रही हूँ, उनकी अनुमति प्राप्त है। <b class="rs-required">*</b></span></label>
+      </div>
+
+      <div class="rs-submit"><button type="submit">प्रोफाइल जमा करें (Submit Profile)</button></div>
+    </div>
+  </form>
+</section>
+{% endblock %}

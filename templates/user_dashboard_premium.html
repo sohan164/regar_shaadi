@@ -1,0 +1,48 @@
+{% extends 'base.html' %}{% block title %}मेरा डैशबोर्ड | Regar Shaadi{% endblock %}{% block content %}
+<section>
+<div class="dashhead"><div><h1>मेरा User Dashboard</h1><p>लॉगिन ईमेल: {{ session.get('user_email') }}</p></div>
+<form method="post" action="/user/logout"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn secondary">Logout</button></form></div>
+<div class="dashhead"><h2>मेरी / परिवार की प्रोफाइल</h2><a class="btn" href="/register">नई Family Profile बनाएँ</a></div>
+<div class="cards">
+{% for p in profiles %}<article class="profile">
+{% if p.photo %}<img src="/uploads/{{p.photo}}" alt="Profile photo">{% endif %}
+<h3>{{p.name}}</h3><p>किसके लिए: {{ {'self':'स्वयं','father':'पिता','mother':'माता','sister':'बहन','brother':'भाई','son':'बेटा','daughter':'बेटी','relative':'अन्य रिश्तेदार'}.get(p.created_for or 'self','स्वयं') }}</p>
+<p>{{p.age}} वर्ष · {{p.city}}, {{p.state}}</p><p>मोबाइल: {{p.mobile}}</p><p>स्थिति: <b>{{p.status|title}}</b></p>
+<div class="dashhead"><form method="post" action="/user/profile/{{p.id}}/select"><input type="hidden" name="csrf_token" value="{{csrf_token()}}"><button class="tiny">इस प्रोफाइल से काम करें</button></form>
+<a class="tiny" href="/user/profile/{{p.id}}/edit">Update Profile</a></div>
+</article>{% else %}<p>अभी कोई प्रोफाइल नहीं बनी है।</p>{% endfor %}
+</div>
+{% if profile %}<p><b>सक्रिय प्रोफाइल:</b> {{profile.name}} — {{profile.status|title}}</p><a class="btn" href="/search-profiles">Search Profiles</a>{% endif %}
+
+<div class="dashhead">
+  <div>
+    <h2>Premium Membership</h2>
+    <p>अपने Interest Requests की सीमा बढ़ाने के लिए Premium Membership लें।</p>
+  </div>
+  <span class="btn secondary">₹199 / 90 दिन</span>
+</div>
+<article class="profile">
+  <h3>Free और Premium सदस्यता</h3>
+  <p><b>Free:</b> कुल 3 Interest Requests (Lifetime)</p>
+  <p><b>Premium:</b> ₹199 में 90 दिन · हर महीने अधिकतम 15 Interest · 90 दिनों में कुल 30 Interest</p>
+  <p><b>भुगतान:</b> Online Payment सुविधा जल्द शुरू होगी। अभी Premium चालू करवाने के लिए Admin से WhatsApp पर संपर्क करें।</p>
+  <a class="btn" target="_blank" rel="noopener"
+     href="https://wa.me/917009531482?text=Namaste%2C%20mujhe%20Regar%20Shaadi%20ki%20Premium%20Membership%20%28%E2%82%B9199%20%2F%2090%20din%29%20leni%20hai.%20Kripya%20process%20batayein.">
+    WhatsApp पर Premium के लिए संपर्क करें
+  </a>
+  <p><small>ध्यान दें: WhatsApp पर संपर्क करने से Premium अपने-आप सक्रिय नहीं होगा। Admin द्वारा पुष्टि और सक्रिय करने के बाद ही Premium सुविधाएँ मिलेंगी।</small></p>
+</article>
+
+{% if usage %}<p><b>Membership:</b> {{usage.type|title}} · Interest इस्तेमाल: {{usage.total_used}} / {{usage.total_limit}}{% if usage.type == 'premium' %} · इस महीने {{usage.monthly_used}} / 15{% elif usage.type == 'expired' %} · Premium समाप्त — नवीनीकरण आवश्यक{% endif %}</p>{% endif %}
+<h2>आपको मिले Interest</h2><div class="tablewrap"><table><tr><th>आपकी प्रोफाइल</th><th>Sender</th><th>संदेश</th><th>स्थिति</th><th>कार्रवाई / संपर्क</th></tr>
+{% for i in received_interests %}<tr><td>{{i.receiver_profile_name}}</td><td>{{i.sender_profile_name or i.sender_name}}</td><td>{{i.message or '—'}}</td><td>{{i.status|title}}</td><td>
+{% if i.status == 'admin_approved' %}
+<form class="inline" method="post" action="/interest/{{i.id}}/respond/accept"><input type="hidden" name="csrf_token" value="{{csrf_token()}}"><button class="tiny">Accept</button></form>
+<form class="inline" method="post" action="/interest/{{i.id}}/respond/reject"><input type="hidden" name="csrf_token" value="{{csrf_token()}}"><button class="tiny secondary">Reject</button></form>
+{% elif i.status == 'accepted' and i.contact_mobile %}Sender Mobile: {{i.contact_mobile}}
+{% elif i.status == 'rejected' %}Request बंद{% else %}Admin Approval लंबित{% endif %}
+</td></tr>{% else %}<tr><td colspan="5">अभी कोई Interest नहीं मिला।</td></tr>{% endfor %}</table></div>
+<h2>आपके भेजे Interest</h2><div class="tablewrap"><table><tr><th>Receiver Profile</th><th>संदेश</th><th>स्थिति</th><th>Receiver मोबाइल</th></tr>
+{% for i in sent_interests %}<tr><td>{{i.target_name}}</td><td>{{i.message or '—'}}</td><td>{{i.status|title}}</td><td>{% if i.contact_mobile %}{{i.contact_mobile}}{% else %}Admin Approval लंबित{% endif %}</td></tr>
+{% else %}<tr><td colspan="4">आपने अभी कोई Interest नहीं भेजा।</td></tr>{% endfor %}</table></div>
+</section>{% endblock %}

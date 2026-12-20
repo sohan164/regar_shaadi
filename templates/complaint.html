@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block title %}शिकायत दर्ज करें | Regar Shaadi{% endblock %}
+{% block content %}
+<style>
+/* Complaint page styles are fully scoped to avoid changing other website pages. */
+.rs-complaint-page{max-width:760px;margin:22px auto 34px;padding:0 14px;color:#263b4b}
+.rs-complaint-page *{box-sizing:border-box}
+.rs-complaint-page .rc-shell{background:#fff;border:1px solid #e5eaf0;border-radius:16px;overflow:hidden;box-shadow:0 8px 26px rgba(35,55,75,.07)}
+.rs-complaint-page .rc-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 20px;background:linear-gradient(110deg,#fff7f8,#f5f8fc);border-bottom:1px solid #f0e2e6}
+.rs-complaint-page .rc-brand{margin:0;color:#94143d;font-size:clamp(19px,3vw,24px);font-weight:800;line-height:1.2}
+.rs-complaint-page .rc-subbrand{margin:4px 0 0;color:#718292;font-size:12px}
+.rs-complaint-page .rc-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:12px;background:#f7e9ee;color:#94143d;font-size:21px}
+.rs-complaint-page .rc-body{padding:19px 20px}
+.rs-complaint-page .rc-title{margin:0 0 4px;color:#263b4b;font-size:22px;line-height:1.35}
+.rs-complaint-page .rc-help{margin:0 0 17px;color:#718292;font-size:13px;line-height:1.6}
+.rs-complaint-page .rc-field{margin:0 0 12px}
+.rs-complaint-page label{display:block;margin:0 0 6px;color:#344b5d;font-size:13px;font-weight:750}
+.rs-complaint-page input[name="subject"],.rs-complaint-page textarea[name="message"]{display:block;width:100%;border:1px solid #d9e1e8;border-radius:9px;background:#fbfcfe;color:#263b4b;padding:10px 12px;font:inherit;font-size:14px;outline:none;transition:border-color .15s,box-shadow .15s}
+.rs-complaint-page input[name="subject"]{height:42px}
+.rs-complaint-page textarea[name="message"]{min-height:94px;resize:vertical;line-height:1.55}
+.rs-complaint-page input[name="subject"]:focus,.rs-complaint-page textarea[name="message"]:focus{border-color:#a94363;box-shadow:0 0 0 3px rgba(148,20,61,.09);background:#fff}
+.rs-complaint-page .rc-submit{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:9px 18px;border:0;border-radius:9px;background:#94143d;color:#fff;font:inherit;font-size:14px;font-weight:750;cursor:pointer;box-shadow:0 3px 8px rgba(148,20,61,.16)}
+.rs-complaint-page .rc-submit:hover{background:#7d1033}
+.rs-complaint-page .rc-back{display:inline-block;margin-left:10px;color:#8b2447;font-size:13px;font-weight:700;text-decoration:none}
+.rs-complaint-page .rc-back:hover{text-decoration:underline}
+.rs-complaint-page .rc-history{margin-top:19px;padding-top:16px;border-top:1px solid #edf0f3}
+.rs-complaint-page .rc-history-title{margin:0 0 10px;color:#263b4b;font-size:17px}
+.rs-complaint-page .rc-item{margin:9px 0;padding:11px 13px;border:1px solid #e5eaf0;border-radius:10px;background:#fcfdff}
+.rs-complaint-page .rc-item-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.rs-complaint-page .rc-subject{color:#344b5d;font-size:14px;font-weight:800;overflow-wrap:anywhere}
+.rs-complaint-page .rc-date{margin-top:3px;color:#8996a1;font-size:11px}
+.rs-complaint-page .rc-message{margin:7px 0 0;color:#526777;font-size:13px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.rs-complaint-page .rc-status{display:inline-block;flex:0 0 auto;padding:4px 9px;border-radius:20px;background:#edf5fb;color:#075477;font-size:11px;font-weight:800;white-space:nowrap}
+.rs-complaint-page .rc-empty{padding:13px;border:1px dashed #d9e1e8;border-radius:9px;color:#718292;background:#fbfcfe;font-size:13px}
+@media(max-width:560px){.rs-complaint-page{margin:12px auto 24px;padding:0 10px}.rs-complaint-page .rc-head{padding:13px 14px}.rs-complaint-page .rc-body{padding:15px 14px}.rs-complaint-page .rc-title{font-size:20px}.rs-complaint-page .rc-submit{width:100%}.rs-complaint-page .rc-back{display:block;margin:10px 0 0;text-align:center}.rs-complaint-page .rc-item-top{flex-wrap:wrap}}
+</style>
+
+<section class="rs-complaint-page">
+  <div class="rc-shell">
+    <header class="rc-head">
+      <div>
+        <h1 class="rc-brand">Regar Shaadi</h1>
+        <p class="rc-subbrand">शिकायत एवं सहायता केंद्र</p>
+      </div>
+      <div class="rc-icon" aria-hidden="true">✉</div>
+    </header>
+
+    <div class="rc-body">
+      <h2 class="rc-title">शिकायत दर्ज करें</h2>
+      <p class="rc-help">अपनी समस्या नीचे लिखें। हमारी Admin टीम आपकी शिकायत देखकर सहायता करेगी।</p>
+
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{csrf_token()}}">
+        <div class="rc-field">
+          <label for="complaint-subject">शिकायत का विषय</label>
+          <input id="complaint-subject" name="subject" maxlength="120" placeholder="जैसे: प्रोफाइल, लॉगिन या सदस्यता से जुड़ी समस्या" required>
+        </div>
+        <div class="rc-field">
+          <label for="complaint-message">समस्या का विवरण</label>
+          <textarea id="complaint-message" name="message" rows="4" minlength="10" maxlength="2000" placeholder="अपनी समस्या थोड़े विस्तार से लिखें..." required></textarea>
+        </div>
+        <button class="rc-submit" type="submit">शिकायत भेजें&nbsp; →</button>
+        <a class="rc-back" href="{{url_for('user_dashboard')}}">← Dashboard पर वापस जाएँ</a>
+      </form>
+
+      <section class="rc-history">
+        <h3 class="rc-history-title">मेरी शिकायतों की स्थिति</h3>
+        {% for c in complaints %}
+          <article class="rc-item">
+            <div class="rc-item-top">
+              <div>
+                <div class="rc-subject">{{c.subject}}</div>
+                <div class="rc-date">{{c.created_at}}</div>
+              </div>
+              <span class="rc-status">{{ {'open':'प्राप्त हुई','in_progress':'जाँच जारी','resolved':'समाधान हो गया','rejected':'बंद'}.get(c.status,c.status) }}</span>
+            </div>
+            <p class="rc-message">{{c.message}}</p>
+          </article>
+        {% else %}
+          <div class="rc-empty">अभी कोई शिकायत दर्ज नहीं है।</div>
+        {% endfor %}
+      </section>
+    </div>
+  </div>
+</section>
+{% endblock %}

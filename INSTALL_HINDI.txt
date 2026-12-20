@@ -1,0 +1,11 @@
+Regar Shaadi - Complaint Name Fix
+
+1. वेबसाइट चल रही हो तो CMD में Ctrl+C दबाकर बंद करें।
+2. पूरे regar_shaadi फोल्डर का backup बना लें।
+3. इस ZIP के app.py को अपने C:\Users\sohan\Desktop\regar_shaadi\app.py के स्थान पर रखें और Replace करें।
+4. .env, data, uploads, backups, templates और static फोल्डर को न बदलें।
+5. CMD में चलाएँ: cd /d C:\Users\sohan\Desktop\regar_shaadi
+6. फिर चलाएँ: py app.py
+7. लॉगिन करके Complaint Submit दोबारा जाँचें।
+
+यह बदलाव पुराने complaints टेबल में name कॉलम होने पर शिकायतकर्ता का नाम वर्तमान प्रोफाइल से सेव करता है। अन्य फाइलें या मौजूदा शिकायत डेटा नहीं बदला गया। Python syntax check किया गया है; आपके वास्तविक कंप्यूटर के Database पर परीक्षण नहीं किया गया है।

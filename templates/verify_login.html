@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}Email OTP Verification | Regar Shaadi{% endblock %}
+{% block content %}
+<style>
+  .otp-page{max-width:1080px;margin:38px auto 48px;padding:0 18px}
+  .otp-shell{display:grid;grid-template-columns:1fr 1fr;min-height:470px;background:#fff;border:1px solid #e6dce0;border-radius:24px;overflow:hidden;box-shadow:0 22px 60px rgba(55,25,38,.12)}
+  .otp-welcome{position:relative;display:flex;flex-direction:column;justify-content:center;padding:52px 48px;color:#fff;background:linear-gradient(145deg,#650b2b 0%,#97183f 60%,#bd6a45 145%);overflow:hidden;isolation:isolate}
+  .otp-welcome:before,.otp-welcome:after{content:"";position:absolute;border:1px solid rgba(255,255,255,.15);border-radius:50%;z-index:-1}
+  .otp-welcome:before{width:350px;height:350px;right:-145px;top:-125px;box-shadow:0 0 0 38px rgba(255,255,255,.035),0 0 0 78px rgba(255,255,255,.025)}
+  .otp-welcome:after{width:200px;height:200px;left:-100px;bottom:-95px;background:rgba(255,255,255,.035)}
+  .otp-emblem{display:grid;place-items:center;width:68px;height:68px;margin-bottom:28px;border-radius:21px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.2);font-size:32px}
+  .otp-eyebrow{margin:0 0 12px;color:#f7d995;font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+  .otp-welcome h1{max-width:440px;margin:0 0 15px;color:#fff;font-size:clamp(30px,4vw,41px);line-height:1.2}
+  .otp-welcome p{max-width:430px;margin:0;color:rgba(255,255,255,.86);font-size:16px;line-height:1.8}
+  .otp-points{display:grid;gap:14px;margin:30px 0 0;padding:0;list-style:none}
+  .otp-points li{display:flex;align-items:center;gap:11px;color:rgba(255,255,255,.94);font-size:14px}
+  .otp-tick{display:grid;place-items:center;flex:0 0 25px;width:25px;height:25px;border-radius:50%;background:rgba(247,217,149,.18);color:#f7d995;font-weight:900}
+  .otp-form-side{display:flex;align-items:center;justify-content:center;padding:48px 44px;background:linear-gradient(180deg,#fff 0%,#fff9f5 100%)}
+  .otp-card{width:100%;max-width:400px}
+  .otp-icon{display:grid;place-items:center;width:62px;height:62px;margin:0 auto 18px;border-radius:50%;background:#f8e9ee;color:#97183f;font-size:28px}
+  .otp-mini{margin:0 0 8px;text-align:center;color:#a56b28;font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}
+  .otp-card h2{margin:0 0 10px;text-align:center;color:#67112f;font-size:29px;line-height:1.25}
+  .otp-desc{margin:0 0 20px;text-align:center;color:#627385;font-size:14px;line-height:1.75}
+  .otp-email{display:inline-block;max-width:100%;overflow-wrap:anywhere;color:#8e183d;font-weight:800}
+  .otp-expiry{display:flex;align-items:center;gap:10px;margin:0 0 22px;padding:12px 14px;border:1px solid #f1e3c8;border-radius:12px;background:#fff8e9;color:#71552a;font-size:13px;line-height:1.5}
+  .otp-expiry span{font-size:20px}
+  .otp-card label{display:block;margin-bottom:9px;color:#2b4054;font-size:14px;font-weight:800}
+  .otp-card input[name="otp"]{display:block;width:100%;box-sizing:border-box;margin-top:10px;padding:16px 12px;border:1.5px solid #d9cbd0;border-radius:12px;background:#fff;color:#67112f;font-family:inherit;font-size:26px;font-weight:800;letter-spacing:12px;text-align:center;outline:none;transition:border-color .2s,box-shadow .2s}
+  .otp-card input[name="otp"]:focus{border-color:#9b2348;box-shadow:0 0 0 4px rgba(155,35,72,.11)}
+  .otp-submit{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:18px;padding:15px 18px;border:0;border-radius:12px;background:linear-gradient(100deg,#850d35,#ad204c);color:#fff;font:inherit;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 9px 20px rgba(133,13,53,.2);transition:transform .2s,box-shadow .2s}
+  .otp-submit:hover{transform:translateY(-2px);box-shadow:0 13px 24px rgba(133,13,53,.25)}
+  .otp-safe{margin:18px 0 0;text-align:center;color:#788897;font-size:12px;line-height:1.6}
+  @media(max-width:760px){.otp-page{margin:20px auto 30px;padding:0 12px}.otp-shell{grid-template-columns:1fr;border-radius:18px}.otp-welcome{padding:30px 26px}.otp-emblem{width:54px;height:54px;margin-bottom:18px;font-size:27px}.otp-welcome h1{font-size:30px}.otp-points{grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}.otp-points li{font-size:12px}.otp-form-side{padding:34px 25px}.otp-card h2{font-size:26px}}
+  @media(max-width:420px){.otp-points{grid-template-columns:1fr}.otp-welcome{padding:26px 22px}.otp-form-side{padding:30px 20px}.otp-card input[name="otp"]{letter-spacing:8px;font-size:24px}}
+</style>
+<section class="otp-page">
+  <div class="otp-shell">
+    <div class="otp-welcome">
+      <div class="otp-emblem" aria-hidden="true">💍</div>
+      <p class="otp-eyebrow">Regar Samaj Matrimonial</p>
+      <h1>बस एक कदम और।</h1>
+      <p>आपकी सुरक्षा के लिए हमने आपके ईमेल पर 6 अंकों का OTP भेजा है। उसे दर्ज करके अपने खाते में प्रवेश करें।</p>
+      <ul class="otp-points">
+        <li><span class="otp-tick">✓</span> सुरक्षित Email Verification</li>
+        <li><span class="otp-tick">✓</span> निजी जानकारी सुरक्षित</li>
+        <li><span class="otp-tick">✓</span> OTP केवल 10 मिनट मान्य</li>
+      </ul>
+    </div>
+    <div class="otp-form-side">
+      <div class="otp-card">
+        <div class="otp-icon" aria-hidden="true">✉</div>
+        <p class="otp-mini">Secure sign in</p>
+        <h2>Email OTP सत्यापन</h2>
+        <p class="otp-desc"><span class="otp-email">{{ email }}</span><br>पर भेजा गया 6 अंकों का OTP दर्ज करें।</p>
+        <div class="otp-expiry"><span aria-hidden="true">⏱</span><div>यह OTP केवल <strong>10 मिनट</strong> तक मान्य है। कृपया समय रहते दर्ज करें।</div></div>
+        <form method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label for="login-otp">6 अंकों का OTP</label>
+          <input id="login-otp" name="otp" type="text" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" autocomplete="one-time-code" placeholder="••••••" required autofocus>
+          <button class="otp-submit" type="submit">OTP Verify करके Login करें <span aria-hidden="true">→</span></button>
+        </form>
+        <p class="otp-safe">🔒 आपका OTP सुरक्षित है। इसे किसी अन्य व्यक्ति के साथ साझा न करें।</p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

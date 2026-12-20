@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Admin Login | Regar Shaadi{% endblock %}
+{% block content %}
+<style>
+.auth-shell{max-width:1040px;margin:42px auto 56px;padding:0 18px}.auth-card{display:grid;grid-template-columns: .92fr 1.08fr;overflow:hidden;background:#fff;border:1px solid #d8e7f1;border-radius:22px;box-shadow:0 18px 48px rgba(24,66,91,.12);min-height:440px}.auth-side{background:linear-gradient(145deg,#073e59,#0b5870 58%,#9b1744);color:#fff;padding:42px 38px;display:flex;flex-direction:column;justify-content:space-between}.auth-mark{font-size:40px}.auth-side h2{font-size:30px;line-height:1.25;margin:18px 0 10px;color:#fff}.auth-side p{color:#e3f1f6;line-height:1.75}.auth-side .auth-tag{font-size:12px;letter-spacing:1.7px;text-transform:uppercase;font-weight:800;color:#f4d9a8}.auth-side-foot{font-size:13px;color:#d2e7ef}.auth-form{padding:46px 48px;align-self:center}.auth-eyebrow{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#9b1744;font-weight:800;margin:0 0 8px}.auth-form h1{font-size:30px;margin:0 0 8px;color:#20384b}.auth-intro{color:#687c8d;margin:0 0 25px;line-height:1.6}.auth-field{display:block;margin:0 0 17px;color:#29475b;font-weight:700;font-size:14px}.auth-field input{display:block;width:100%;box-sizing:border-box;margin-top:8px;padding:13px 14px;border:1px solid #ccdae5;border-radius:10px;background:#fbfdff;font:inherit;color:#20384b;outline:none;transition:.2s}.auth-field input:focus{border-color:#3980a2;box-shadow:0 0 0 3px rgba(57,128,162,.13);background:#fff}.auth-submit{width:100%;border:0;border-radius:10px;padding:13px 18px;background:linear-gradient(100deg,#9b1744,#751338);color:#fff;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 7px 16px rgba(137,23,63,.2)}.auth-submit:hover{filter:brightness(1.06)}.auth-links{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:20px;font-size:14px}.auth-links a{color:#12607e;font-weight:700;text-decoration:none}.auth-links a:hover{text-decoration:underline}.auth-security{margin-top:22px;padding:11px 13px;border-radius:9px;background:#eff7fb;color:#5c7181;font-size:12px;line-height:1.5}
+@media(max-width:720px){.auth-shell{margin:22px auto 35px}.auth-card{grid-template-columns:1fr}.auth-side{padding:25px 24px}.auth-side h2{font-size:24px;margin:10px 0 4px}.auth-side-foot{display:none}.auth-form{padding:30px 24px}.auth-form h1{font-size:26px}}
+</style>
+<section class="auth-shell"><div class="auth-card">
+  <aside class="auth-side"><div><div class="auth-mark">💍</div><p class="auth-tag">Regar Shaadi · Admin Portal</p><h2>Welcome Back,<br>Administrator</h2><p>वेबसाइट के सदस्यों, प्रोफाइल और अनुरोधों का सुरक्षित प्रबंधन करें।</p></div><div class="auth-side-foot">सुरक्षित प्रवेश · केवल अधिकृत Admin के लिए</div></aside>
+  <div class="auth-form"><p class="auth-eyebrow">Secure access</p><h1>Admin Login</h1><p class="auth-intro">अपने Admin खाते में लॉगिन करने के लिए विवरण भरें।</p>
+    <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label class="auth-field">Username<input name="username" value="admin" required autocomplete="username" placeholder="अपना Admin Username लिखें"></label>
+      <label class="auth-field">Password<input type="password" name="password" required autocomplete="current-password" placeholder="अपना Password लिखें"></label>
+      <button class="auth-submit" type="submit">Login to Admin Panel&nbsp; →</button>
+    </form>
+    <div class="auth-links"><a href="{{ url_for('admin_forgot_password') }}">Forgot Password?</a><a href="/">← वेबसाइट के होम पेज पर जाएँ</a></div>
+    <div class="auth-security">🔒 आपकी लॉगिन जानकारी सुरक्षित रखी जाती है। अपना पासवर्ड किसी के साथ साझा न करें।</div>
+  </div>
+</div></section>
+{% endblock %}

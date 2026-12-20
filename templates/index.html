@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}Regar Shaadi | रेगर समाज वैवाहिक मंच{% endblock %}
+{% block content %}
+<section class="home-hero">
+  <div class="hero-copy">
+    <span class="hero-kicker">रेगर समाज का वैवाहिक परिचय मंच</span>
+    <h1>रिश्तों की नई शुरुआत,<br><em>विश्वास के साथ</em></h1>
+    <p>रेगर समाज के योग्य वर-वधू के लिए एक भरोसेमंद और सुरक्षित मंच। अपने परिवार के लिए सही जीवनसाथी की तलाश आज ही शुरू करें।</p>
+    <div class="hero-buttons">
+      {% if session.get('user_id') %}
+        <a class="btn-main" href="/user/dashboard">मेरा डैशबोर्ड</a>
+      {% else %}
+        <a class="btn-main" href="/register">Create Your Profile</a>
+        <a class="btn-outline" href="/login">Login</a>
+      {% endif %}
+    </div>
+    <div class="hero-trust"><span>✓ Verified Profiles</span><span>♡ Community Focused</span><span>♧ Privacy First</span></div>
+  </div>
+  <div class="hero-photo" role="img" aria-label="भारतीय विवाह समारोह का सुंदर दृश्य">
+    <div class="photo-caption"><span>॥ शुभ विवाह ॥</span><b>Regar Shaadi</b></div>
+  </div>
+</section>
+
+<section class="search-panel" aria-label="Profile search">
+  <div class="search-heading"><span class="search-symbol">⌕</span><div><h2>I am looking for</h2><p>अपनी पसंद के अनुसार योग्य रिश्ता खोजें</p></div></div>
+  <form method="get" action="/" class="home-search-form">
+    <div class="looking-options">
+      <label class="looking-option"><input type="radio" name="gender" value="bride" {% if gender == 'bride' %}checked{% endif %}><span>♙ <b>Bride (वधू)</b></span></label>
+      <label class="looking-option"><input type="radio" name="gender" value="groom" {% if gender == 'groom' %}checked{% endif %}><span>♙ <b>Groom (वर)</b></span></label>
+      <label class="looking-option"><input type="radio" name="gender" value="" {% if not gender %}checked{% endif %}><span>♡ <b>Life Partner</b></span></label>
+    </div>
+    <div class="search-fields">
+      <label>Location / District<input type="text" name="q" value="{{ q }}" placeholder="जिला, राज्य या शिक्षा लिखें"></label>
+    </div>
+    <div class="search-buttons"><button class="btn-main" type="submit">⌕ Search Profiles (प्रोफाइल खोजें)</button><a class="btn-gold" href="/register">＋ Create Your Profile (अपनी प्रोफाइल बनाएँ)</a></div>
+  </form>
+</section>
+
+<style>
+.featured-info .home-verified-badge{display:inline-flex;align-items:center;gap:6px;width:max-content;margin-top:7px;padding:5px 10px;border:1px solid #a8dfb9;border-radius:20px;background:linear-gradient(135deg,#effcf3,#dff6e7);color:#126b35;font-size:11px;font-weight:800;box-shadow:0 2px 7px rgba(24,113,58,.08)}
+.featured-info .home-verified-badge span{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;background:#188447;color:#fff;font-size:10px}
+</style>
+<section class="featured-section" id="featured">
+  <div class="section-title"><div><span class="section-kicker">FIND YOUR MATCH</span><h2>Featured Profiles <small>(चयनित प्रोफाइल)</small></h2></div><a href="/search-profiles">View All ›</a></div>
+  <div class="featured-grid">
+    {% for p in profiles[:4] %}
+    <article class="featured-card">
+      {% if p.photo %}<img src="/uploads/{{ p.photo }}" alt="Profile photo">{% else %}<div class="profile-placeholder">♡</div>{% endif %}
+      <div class="featured-info"><b>{{ p.name }}</b><span>{{ p.age }} वर्ष</span><span>{{ p.education or 'शिक्षा जानकारी उपलब्ध नहीं' }}</span><span>{{ p.city }}, {{ p.state }}</span><small class="home-verified-badge"><span aria-hidden="true">✓</span> Admin Verified</small></div>
+    </article>
+    {% else %}
+    <div class="empty-profiles">नई स्वीकृत प्रोफाइल जल्द यहाँ दिखाई देंगी। <a href="/register">अपनी प्रोफाइल बनाएँ</a></div>
+    {% endfor %}
+  </div>
+</section>
+<section class="trust-row">
+  <div><b>♙ Verified Profiles</b><span>सत्यापित परिचय</span></div>
+  <div><b>♧ Regar Community</b><span>रेगर समाज विशेष</span></div>
+  <div><b>▣ Secure & Private</b><span>सुरक्षित और गोपनीय</span></div>
+  <div><b>♡ Trusted Platform</b><span>विश्वसनीय मंच</span></div>
+</section>
+{% endblock %}

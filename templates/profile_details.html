@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% block title %}{{ profile.name }} | Regar Shaadi{% endblock %}
+{% block content %}
+<style>
+.rs-detail-page{max-width:1050px;margin:26px auto 42px;padding:0 16px;color:#203247}
+.rs-detail-page *{box-sizing:border-box}
+.rs-detail-page .rd-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.rs-detail-page h1{margin:0;color:#94143d;font-size:clamp(24px,3vw,34px)}
+.rs-detail-page .rd-back{display:inline-flex;align-items:center;justify-content:center;padding:10px 15px;border:1px solid #94143d;border-radius:9px;color:#94143d;text-decoration:none;font-weight:700;background:#fff}
+.rs-detail-page .rd-hero{display:grid;grid-template-columns:270px minmax(0,1fr);gap:24px;padding:22px;background:linear-gradient(125deg,#fff7f8,#f2f8ff);border:1px solid #ead4dc;border-radius:17px;box-shadow:0 6px 20px rgba(50,58,70,.06)}
+.rs-detail-page .rd-photo{width:100%;height:310px;object-fit:cover;border-radius:13px;background:#f0e9ed}
+.rs-detail-page .rd-placeholder{height:310px;display:grid;place-items:center;border-radius:13px;background:#f4edf0;color:#94143d;font-size:76px}
+.rs-detail-page .rd-summary{align-self:center;min-width:0}
+.rs-detail-page .rd-summary h2{margin:0 0 10px;color:#94143d;font-size:clamp(24px,3vw,32px);overflow-wrap:anywhere}
+.rs-detail-page .rd-badge{display:inline-flex;align-items:center;gap:7px;width:max-content;padding:7px 12px;border:1px solid #a8dfb9;border-radius:22px;background:linear-gradient(135deg,#effcf3,#dff6e7);color:#126b35;font-size:12px;font-weight:800;box-shadow:0 2px 8px rgba(24,113,58,.09)}.rs-detail-page .rd-badge-mark{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#188447;color:#fff;font-size:11px}
+.rs-detail-page .rd-intro{margin:14px 0;color:#526b7b;line-height:1.65}
+.rs-detail-page .rd-quick{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0}
+.rs-detail-page .rd-chip{padding:8px 11px;border:1px solid #dce7ef;border-radius:9px;background:#fff;color:#40596b;font-size:14px}
+.rs-detail-page .rd-panel{margin-top:17px;background:#fff;border:1px solid #dce7ef;border-radius:13px;overflow:hidden;box-shadow:0 4px 14px rgba(24,64,91,.04)}
+.rs-detail-page .rd-head{padding:12px 16px;background:linear-gradient(90deg,#e8f3ff,#f7faff);border-bottom:1px solid #dce7ef;color:#173f5a;font-size:17px;font-weight:750}
+.rs-detail-page .rd-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;padding:5px 16px}
+.rs-detail-page .rd-item{padding:13px 4px;border-bottom:1px solid #edf1f5;min-width:0}
+.rs-detail-page .rd-label{display:block;margin-bottom:4px;color:#718292;font-size:12px;font-weight:700}
+.rs-detail-page .rd-value{color:#294356;font-size:15px;overflow-wrap:anywhere}
+.rs-detail-page .rd-about{padding:17px;color:#40596b;line-height:1.8;white-space:pre-line}
+.rs-detail-page .rd-actions{display:flex;flex-wrap:wrap;gap:10px;padding:16px}
+.rs-detail-page .rd-button{display:inline-flex;align-items:center;justify-content:center;min-height:43px;padding:10px 18px;border:1px solid #94143d;border-radius:9px;background:#94143d;color:#fff;text-decoration:none;font-weight:750;cursor:pointer}
+.rs-detail-page .rd-button.alt{background:#fff;color:#94143d}
+.rs-detail-page .rd-actions form{display:grid;grid-template-columns:minmax(180px,1fr) auto;gap:9px;width:100%}
+.rs-detail-page .rd-actions textarea{min-height:43px;padding:10px;border:1px solid #d1dce5;border-radius:8px;font:inherit;resize:vertical}
+.rs-detail-page .rd-note{padding:12px 16px;color:#5d7180;font-size:13px;line-height:1.6}
+@media(max-width:700px){.rs-detail-page{margin:16px auto 28px;padding:0 12px}.rs-detail-page .rd-top{align-items:flex-start;flex-direction:column}.rs-detail-page .rd-hero{grid-template-columns:1fr;padding:14px;gap:15px}.rs-detail-page .rd-photo,.rs-detail-page .rd-placeholder{height:270px;max-width:100%;object-fit:contain}.rs-detail-page .rd-grid{grid-template-columns:1fr}.rs-detail-page .rd-actions form{grid-template-columns:1fr}.rs-detail-page .rd-button{width:100%}}
+</style>
+
+<section class="rs-detail-page">
+  <div class="rd-top">
+    <h1>वैवाहिक परिचय <span style="font-size:.65em;color:#526b7b">(Profile Details)</span></h1>
+    <a class="rd-back" href="{{ url_for('search_profiles') }}">← खोज पर वापस जाएँ</a>
+  </div>
+
+  <div class="rd-hero">
+    <div>
+      {% if profile.photo %}
+        <img class="rd-photo" src="{{ url_for('uploaded', name=profile.photo) }}" alt="{{ profile.name }} की प्रोफाइल फोटो">
+      {% else %}
+        <div class="rd-placeholder" aria-label="फोटो उपलब्ध नहीं">👤</div>
+      {% endif %}
+    </div>
+    <div class="rd-summary">
+      <span class="rd-badge"><span class="rd-badge-mark" aria-hidden="true">✓</span> Admin Verified</span>
+      <h2>{{ profile.name }}</h2>
+      <div class="rd-quick">
+        <span class="rd-chip">{{ 'वधू (Bride)' if profile.gender == 'bride' else 'वर (Groom)' }}</span>
+        <span class="rd-chip">{{ profile.age }} वर्ष</span>
+        <span class="rd-chip">📍 {{ profile.city or 'शहर उपलब्ध नहीं' }}{% if profile.state %}, {{ profile.state }}{% endif %}</span>
+      </div>
+      <p class="rd-intro">रेगर समाज के वैवाहिक परिचय मंच पर प्रस्तुत स्वीकृत प्रोफाइल। अधिक जानकारी नीचे देखें।</p>
+      <div class="rd-note">गोपनीयता के लिए मोबाइल नंबर और ईमेल इस पेज पर सार्वजनिक नहीं दिखाए जाते।</div>
+    </div>
+  </div>
+
+  <section class="rd-panel">
+    <div class="rd-head">व्यक्तिगत जानकारी (Personal Details)</div>
+    <div class="rd-grid">
+      <div class="rd-item"><span class="rd-label">प्रोफाइल किसके लिए (Profile For)</span><span class="rd-value">{% set rel = {'self':'स्वयं (Self)','father':'पिता (Father)','mother':'माता (Mother)','sister':'बहन (Sister)','brother':'भाई (Brother)','son':'बेटा (Son)','daughter':'बेटी (Daughter)','relative':'अन्य रिश्तेदार (Other Relative)'} %}{{ rel.get(profile.created_for or 'self', 'स्वयं (Self)') }}</span></div>
+      <div class="rd-item"><span class="rd-label">आयु (Age)</span><span class="rd-value">{{ profile.age }} वर्ष</span></div>
+      <div class="rd-item"><span class="rd-label">शिक्षा (Education)</span><span class="rd-value">{{ profile.education or 'उल्लेख नहीं किया गया' }}</span></div>
+      <div class="rd-item"><span class="rd-label">पेशा (Profession)</span><span class="rd-value">{{ profile.profession or 'उल्लेख नहीं किया गया' }}</span></div>
+      <div class="rd-item"><span class="rd-label">शहर (City)</span><span class="rd-value">{{ profile.city or 'उल्लेख नहीं किया गया' }}</span></div>
+      <div class="rd-item"><span class="rd-label">राज्य (State)</span><span class="rd-value">{{ profile.state or 'उल्लेख नहीं किया गया' }}</span></div>
+    </div>
+  </section>
+
+  <section class="rd-panel">
+    <div class="rd-head">गोत्र विवरण (Family Gotra Details)</div>
+    <div class="rd-grid">
+      <div class="rd-item"><span class="rd-label">अपना गोत्र (Own Gotra)</span><span class="rd-value">{{ profile.gotra or 'उल्लेख नहीं किया गया' }}</span></div>
+      <div class="rd-item"><span class="rd-label">पिता का गोत्र (Father's Gotra)</span><span class="rd-value">{{ profile.father_gotra or 'उल्लेख नहीं किया गया' }}</span></div>
+      <div class="rd-item"><span class="rd-label">माता का गोत्र (Mother's Gotra)</span><span class="rd-value">{{ profile.mother_gotra or 'उल्लेख नहीं किया गया' }}</span></div>
+      <div class="rd-item"><span class="rd-label">दादी का गोत्र (Dadi's Gotra)</span><span class="rd-value">{{ profile.dadi_gotra or 'उल्लेख नहीं किया गया' }}</span></div>
+      <div class="rd-item"><span class="rd-label">नानी का गोत्र (Nani's Gotra)</span><span class="rd-value">{{ profile.nani_gotra or 'उल्लेख नहीं किया गया' }}</span></div>
+    </div>
+  </section>
+
+  <section class="rd-panel">
+    <div class="rd-head">अपने बारे में (About)</div>
+    <div class="rd-about">{{ profile.about or 'इस सदस्य ने अभी अपना परिचय नहीं जोड़ा है।' }}</div>
+  </section>
+
+  <section class="rd-panel">
+    <div class="rd-head">रुचि (Interest)</div>
+    {% if can_send_interest %}
+      <div class="rd-actions">
+        <form method="post" action="{{ url_for('interest', pid=profile.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <textarea name="message" maxlength="1000" placeholder="अपना परिचय संदेश लिखें (वैकल्पिक)"></textarea>
+          <button type="submit" class="rd-button">♡ रुचि भेजें</button>
+        </form>
+      </div>
+    {% else %}
+      <div class="rd-note">रुचि भेजने के लिए आपकी अपनी प्रोफाइल का Admin द्वारा स्वीकृत होना और Interest सीमा उपलब्ध होना जरूरी है।</div>
+    {% endif %}
+  </section>
+</section>
+{% endblock %}

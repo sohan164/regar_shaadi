@@ -1,0 +1,17 @@
+
+.env
+.env.*
+!.env.example
+*.db
+*.sqlite
+*.sqlite3
+backups/
+uploads/
+__pycache__/
+*.pyc
+.venv/
+venv/
+instance/
+data/
+app_before_*.py
+Regar_Shaadi_Approval_Email_Only_Update/

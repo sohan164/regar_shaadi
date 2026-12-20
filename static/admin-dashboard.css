@@ -1,0 +1,90 @@
+
+/* WordPress-inspired Admin Dashboard: light blue + navy */
+.admin-shell{display:grid;grid-template-columns:245px minmax(0,1fr);gap:24px;max-width:1500px;margin:0 auto;padding:8px 0 28px}
+.admin-sidebar{background:#25445d;color:#eaf3fa;border-radius:16px;min-height:calc(100vh - 190px);padding:22px 14px;position:sticky;top:18px;align-self:start;display:flex;flex-direction:column;box-shadow:0 10px 28px #18364c20}
+.admin-side-brand{font-weight:800;font-size:17px;padding:5px 12px 24px;border-bottom:1px solid #ffffff25;letter-spacing:.5px}
+.admin-side-brand small{display:block;color:#b9d3e5;font-size:10px;letter-spacing:2px;margin:5px 0 0 29px}
+.admin-side-nav{display:grid;gap:7px;margin-top:20px}
+.admin-side-nav a,.admin-side-nav button{display:flex;align-items:center;gap:12px;padding:12px 13px;border:0;border-radius:9px;background:transparent;color:#eaf3fa;text-decoration:none;font:600 14px Hind,Arial;cursor:pointer;text-align:left;width:100%}
+.admin-side-nav a:hover,.admin-side-nav a.active,.admin-side-nav button:hover{background:#3b617d;color:#fff}
+.admin-side-nav form{margin:0}
+.admin-side-foot{margin-top:auto;padding:22px 12px 5px;color:#b9d3e5;font-size:11px;line-height:1.6}
+.admin-main{min-width:0}
+.admin-topbar{display:flex;justify-content:space-between;align-items:center;padding:8px 4px 22px;border-bottom:1px solid #d7e5ef;margin-bottom:22px}
+.admin-topbar h1{font-size:29px;margin:3px 0;color:#203b51}
+.admin-eyebrow{font-size:10px;font-weight:700;letter-spacing:1.7px;color:#64849c}
+.admin-home-link{background:#fff;color:#315b78;border:1px solid #d5e5ef;border-radius:8px;padding:9px 13px;text-decoration:none;font-weight:600;font-size:13px}
+.admin-section{scroll-margin-top:20px;margin:0 0 28px}
+.admin-section-heading{display:flex;justify-content:space-between;align-items:end;margin:0 0 13px}
+.admin-section-heading h2{font-size:21px;color:#25445d;margin:3px 0 0}
+.admin-stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:13px}
+.admin-stat-card{background:#fff;border:1px solid #dce9f2;border-radius:13px;padding:17px;box-shadow:0 5px 18px #25445d0a;position:relative;min-height:112px}
+.admin-stat-icon{width:31px;height:31px;display:grid;place-items:center;border-radius:9px;background:#e7f2fa;color:#315f80;font-size:17px;margin-bottom:8px}
+.admin-stat-number{font-size:27px;font-weight:800;line-height:1.1;color:#25445d}
+.admin-stat-label{font-size:12px;color:#6c8191;margin-top:4px}
+.admin-panel{background:#fff;border:1px solid #dce9f2;border-radius:13px;overflow:hidden;box-shadow:0 5px 18px #25445d0a}
+.admin-panel-head{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:15px 18px;background:#f4f9fd;border-bottom:1px solid #e2edf4;color:#25445d}
+.admin-panel-head span{font-size:12px;color:#71889a}
+.admin-panel .tablewrap{border-radius:0}
+.admin-panel table{min-width:700px}
+.admin-panel th{background:#e8f2f9;color:#31536d;font-size:13px}
+.admin-panel td{font-size:13px;color:#40596c}
+.admin-panel tr:hover td{background:#f8fbfe}
+.admin-status{display:inline-block;padding:4px 9px;border-radius:20px;background:#eaf2f8;color:#315b78;font-size:11px;font-weight:700}
+.status-approved,.status-verified{background:#e5f4ec;color:#26734c}
+.status-pending{background:#fff3dc;color:#9b6b19}
+.status-rejected{background:#fae9e8;color:#a34440}
+.admin-info-strip{background:#e2f0f9;border:1px solid #cfe2ef;color:#355a74;padding:12px 15px;border-radius:10px;margin-bottom:12px;font-size:13px}
+.admin-primary-btn,.admin-panel .tiny{background:#315f80;color:#fff;border:0;border-radius:7px;padding:7px 10px;font:600 12px Hind;cursor:pointer;text-decoration:none;display:inline-block}
+.admin-panel .tiny.secondary{background:#e8eef3;color:#425a6c}
+.admin-backup-panel{padding:18px;display:grid;gap:12px}
+.admin-backup-panel p{color:#718394;margin:5px 0;font-size:13px}
+.admin-backup-panel ul{margin:0;padding-left:20px;color:#526b7d;font-size:12px}
+.admin-footer-note{text-align:center;color:#8295a4;font-size:11px;padding:10px}
+body:has(.admin-shell){background:#edf5fb}
+body:has(.admin-shell) main{max-width:1500px;padding:0 24px}
+body:has(.admin-shell) footer{background:#edf5fb;color:#7890a1;border-top:1px solid #dce9f2}
+@media(max-width:900px){.admin-shell{grid-template-columns:190px minmax(0,1fr);gap:15px}.admin-side-brand{font-size:14px}.admin-side-nav a,.admin-side-nav button{font-size:12px;padding:10px 8px}}
+@media(max-width:650px){.admin-shell{display:block}.admin-sidebar{position:static;min-height:0;margin-bottom:16px;padding:12px}.admin-side-brand{padding:4px 8px 12px}.admin-side-nav{display:flex;overflow-x:auto;margin-top:10px;gap:5px}.admin-side-nav a,.admin-side-nav button{white-space:nowrap;width:auto;padding:9px 11px}.admin-side-nav form{flex:0 0 auto}.admin-side-foot{display:none}.admin-topbar h1{font-size:23px}.admin-panel-head{align-items:flex-start;flex-direction:column}.admin-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}body:has(.admin-shell) main{padding:0 12px}}
+
+
+/* Premium colorful dashboard cards - high contrast override */
+.admin-section#overview > .admin-stat-grid:nth-of-type(2){grid-template-columns:repeat(6,minmax(130px,1fr));gap:13px}
+.admin-stat-grid .admin-stat-card{
+  border:0!important;border-radius:13px!important;min-height:112px!important;
+  padding:17px!important;color:#fff!important;box-shadow:0 8px 20px #1d2b451c!important;
+}
+.admin-stat-grid .admin-stat-card:nth-child(6n+1){background:linear-gradient(135deg,#e84b91,#c92f78)!important}
+.admin-stat-grid .admin-stat-card:nth-child(6n+2){background:linear-gradient(135deg,#f3c84b,#dba51c)!important}
+.admin-stat-grid .admin-stat-card:nth-child(6n+3){background:linear-gradient(135deg,#3978ed,#244dc3)!important}
+.admin-stat-grid .admin-stat-card:nth-child(6n+4){background:linear-gradient(135deg,#f39a3c,#df6b1e)!important}
+.admin-stat-grid .admin-stat-card:nth-child(6n+5){background:linear-gradient(135deg,#49bd63,#22964a)!important}
+.admin-stat-grid .admin-stat-card:nth-child(6n+6){background:linear-gradient(135deg,#9958d7,#6d35b4)!important}
+.admin-stat-card .admin-stat-icon{background:#ffffff30!important;color:#fff!important;border-radius:10px!important}
+.admin-stat-card .admin-stat-number{color:#fff!important;font-size:30px!important;font-weight:850!important}
+.admin-stat-card .admin-stat-label{color:#fff!important;font-weight:700!important;font-size:12px!important}
+.admin-stat-grid:not(:first-of-type) .admin-stat-card{background:linear-gradient(135deg,#294a68,#1c304a)!important}
+.admin-sidebar{background:#172238!important}
+.admin-topbar h1,.admin-section-heading h2{color:#1e2d45!important}
+.admin-panel{background:#fff!important}
+.admin-panel-head{background:#fff!important}
+@media(max-width:1150px){.admin-section#overview > .admin-stat-grid:nth-of-type(2){grid-template-columns:repeat(3,minmax(130px,1fr))}}
+@media(max-width:650px){.admin-section#overview > .admin-stat-grid:nth-of-type(2){grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Financial Summary additions; existing dashboard styling remains unchanged */
+.admin-finance-grid{grid-template-columns:repeat(4,minmax(150px,1fr));margin-bottom:14px}
+.admin-finance-grid .admin-stat-card{color:#fff!important;border:0!important}
+.admin-finance-grid .finance-total{background:linear-gradient(135deg,#1d8f72,#146b57)!important}
+.admin-finance-grid .finance-month{background:linear-gradient(135deg,#3478d4,#2455a5)!important}
+.admin-finance-grid .finance-six{background:linear-gradient(135deg,#db8a2d,#b96919)!important}
+.admin-finance-grid .finance-year{background:linear-gradient(135deg,#8755b7,#61358e)!important}
+.admin-finance-grid .admin-stat-number,.admin-finance-grid .admin-stat-label,.admin-finance-grid .admin-stat-icon{color:#fff!important}
+.admin-finance-grid .admin-stat-icon{background:#ffffff24!important}
+.admin-payment-entry{margin-top:14px}
+.admin-payment-form{padding:18px;display:grid;grid-template-columns:repeat(3,minmax(160px,1fr));gap:13px}
+.admin-payment-form label{display:grid;gap:6px;color:#35536a;font-size:12px;font-weight:700}
+.admin-payment-form input,.admin-payment-form select{width:100%;min-width:0;border:1px solid #d4e1eb;border-radius:7px;padding:10px;background:#fff;color:#304b60;font:13px Hind,Arial}
+.admin-payment-submit{display:flex;align-items:end}
+@media(max-width:900px){.admin-finance-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-payment-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.admin-payment-form{grid-template-columns:1fr}.admin-finance-grid .admin-stat-number{font-size:21px}}

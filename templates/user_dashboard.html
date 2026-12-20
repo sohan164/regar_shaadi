@@ -1,0 +1,197 @@
+{% extends 'base.html' %}
+{% block title %}मेरा डैशबोर्ड | Regar Shaadi{% endblock %}
+{% block content %}
+
+<style>
+/* User Dashboard only — scoped styles; बाकी वेबसाइट की CSS को नहीं बदलता */
+.userdash{--ud-navy:#075477;--ud-deep:#063d5b;--ud-maroon:#9d123d;--ud-gold:#e4ad45;--ud-pale:#edf5fb;--ud-ink:#243746;color:var(--ud-ink);font-family:inherit}
+.userdash *{box-sizing:border-box}
+.userdash .ud-layout{display:grid;grid-template-columns:245px minmax(0,1fr);gap:20px;align-items:start}
+.userdash .ud-side{background:linear-gradient(160deg,#9d123d,#74102f);border-radius:18px;padding:20px 14px;color:#fff;position:sticky;top:16px;box-shadow:0 12px 28px #72112d25}
+.userdash .ud-user{padding:8px 8px 20px;border-bottom:1px solid #ffffff35;text-align:center}
+.userdash .ud-avatar{width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid #f4d18b;background:#fff}
+.userdash .ud-avatar-placeholder{width:76px;height:76px;border-radius:50%;margin:auto;display:grid;place-items:center;background:#f8e8ed;color:#9d123d;font-size:32px;border:3px solid #f4d18b}
+.userdash .ud-user strong{display:block;margin-top:9px;font-size:16px}.userdash .ud-user small{color:#f6dce5;font-size:11px;overflow-wrap:anywhere}
+.userdash .ud-nav{display:grid;gap:6px;margin-top:17px}
+.userdash .ud-nav a{display:flex;gap:10px;align-items:center;padding:11px 12px;color:#fff;text-decoration:none;border-radius:9px;font-size:13px;font-weight:600}
+.userdash .ud-nav a:hover,.userdash .ud-nav a:first-child{background:#ffffff25}
+.userdash .ud-main{min-width:0}
+.userdash .ud-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.userdash .ud-top h1{font-size:26px;line-height:1.2;margin:0;color:var(--ud-deep)}
+.userdash .ud-muted{color:#6a8191;font-size:13px;margin:5px 0 0}
+.userdash .ud-logout{background:#fff;border:1px solid #dce8f0;color:var(--ud-maroon);border-radius:9px;padding:9px 13px;font-weight:700;cursor:pointer}
+.userdash .ud-hero{border-radius:17px;padding:22px 24px;color:#fff;background:linear-gradient(110deg,#075477ed,#075477d9),url('/static/wedding-hero.jpg') center 42%/cover;display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;min-height:128px}
+.userdash .ud-hero h2{margin:0 0 5px;font-size:23px}.userdash .ud-hero p{margin:0;color:#e8f3f8;font-size:13px}
+.userdash .ud-hero-tag{background:#ffffff20;border:1px solid #ffffff55;border-radius:30px;padding:8px 13px;font-size:12px;white-space:nowrap}
+.userdash .ud-section-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:21px 0 11px}
+.userdash .ud-section-title h2{margin:0;color:var(--ud-deep);font-size:19px}
+.userdash .ud-link{color:var(--ud-maroon);font-weight:700;text-decoration:none;font-size:13px}
+.userdash .ud-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
+.userdash .ud-stat{background:#fff;border:1px solid #dce9f1;border-radius:13px;padding:14px;box-shadow:0 5px 15px #153d5509}
+.userdash .ud-stat .num{font-size:25px;font-weight:800;color:var(--ud-maroon);line-height:1.1}.userdash .ud-stat small{display:block;color:#708696;font-size:11px;margin-top:5px}
+.userdash .ud-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.userdash .ud-card{background:#fff;border:1px solid #dce9f1;border-radius:14px;padding:16px;box-shadow:0 5px 15px #153d5509;min-width:0}
+.userdash .ud-card h3{margin:0 0 10px;color:var(--ud-deep);font-size:16px}
+.userdash .ud-profile{display:flex;gap:13px;align-items:center}
+.userdash .ud-profile img{width:82px;height:94px;object-fit:cover;border-radius:10px;background:#f1e5e9}
+.userdash .ud-profile .ud-no-photo{width:82px;height:94px;border-radius:10px;background:#f8e9ee;color:var(--ud-maroon);display:grid;place-items:center;font-size:28px}
+.userdash .ud-profile strong{display:block;color:var(--ud-maroon);font-size:16px}
+.userdash .ud-profile p{margin:3px 0;color:#667d8c;font-size:12px}
+.userdash .ud-status{display:inline-block;border-radius:20px;background:#e7f3fa;color:#245b7a;padding:4px 9px;font-size:11px;font-weight:700}
+.userdash .ud-btn{display:inline-flex;align-items:center;justify-content:center;background:var(--ud-maroon);color:#fff;text-decoration:none;border:0;border-radius:8px;padding:9px 12px;font:700 12px inherit;cursor:pointer}
+.userdash .ud-btn.blue{background:var(--ud-navy)}.userdash .ud-btn.gold{background:var(--ud-gold);color:#392b10}
+.userdash .ud-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}
+.userdash .ud-plan{background:linear-gradient(135deg,#f9edf1,#edf5fb);border-color:#ead6df}
+.userdash .ud-price{font-size:26px;font-weight:800;color:var(--ud-maroon)}
+.userdash .ud-plan p{font-size:12px;color:#526b7b;margin:6px 0}
+.userdash .ud-progress{height:8px;border-radius:10px;background:#dce8ef;overflow:hidden;margin:9px 0}
+.userdash .ud-progress span{display:block;height:100%;background:linear-gradient(90deg,#9d123d,#e4ad45);border-radius:10px}
+.userdash .ud-table-wrap{overflow-x:auto;border:1px solid #e1ebf1;border-radius:10px}
+.userdash table{border-collapse:collapse;width:100%;min-width:570px;font-size:12px}
+.userdash th{background:#eaf3f9;color:#31536b;text-align:left;padding:10px}
+.userdash td{padding:10px;border-top:1px solid #edf1f4;color:#455e6f;vertical-align:top}
+.userdash .ud-empty{background:#f6fafc;color:#718695;border-radius:9px;padding:14px;font-size:12px}
+.userdash .ud-notice{border-left:3px solid var(--ud-gold);background:#f8fbfd;padding:10px 12px;border-radius:7px;margin:8px 0;font-size:12px;color:#526b7b}
+.userdash .inline{display:inline-block;margin:2px}
+.userdash .tiny{border:0;border-radius:7px;background:#075477;color:#fff;padding:6px 9px;font-size:11px;cursor:pointer}
+.userdash .tiny.secondary{background:#e9eff4;color:#4b6171}
+@media(max-width:900px){.userdash .ud-layout{grid-template-columns:205px minmax(0,1fr);gap:13px}.userdash .ud-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.userdash .ud-layout{display:block}.userdash .ud-side{position:static;margin-bottom:13px;padding:12px}.userdash .ud-user{display:flex;align-items:center;text-align:left;gap:11px;padding:3px 5px 10px}.userdash .ud-avatar,.userdash .ud-avatar-placeholder{width:48px;height:48px;font-size:21px}.userdash .ud-user strong{margin:0}.userdash .ud-nav{display:flex;overflow-x:auto;margin-top:9px;gap:5px}.userdash .ud-nav a{white-space:nowrap;padding:9px 11px;font-size:11px}.userdash .ud-top h1{font-size:21px}.userdash .ud-hero{padding:17px;min-height:112px}.userdash .ud-hero h2{font-size:19px}.userdash .ud-hero-tag{display:none}.userdash .ud-grid{grid-template-columns:1fr}.userdash .ud-stat{padding:12px}.userdash .ud-stat .num{font-size:22px}.userdash .ud-card{padding:13px}}
+
+/* Unified Regar Shaadi compact laptop polish */
+.userdash{max-width:1460px;margin:0 auto;padding:8px 12px 22px}
+.userdash .ud-layout{grid-template-columns:220px minmax(0,1fr);gap:15px}
+.userdash .ud-side{border-radius:16px;padding:15px 11px;box-shadow:0 9px 22px #72112d20}
+.userdash .ud-user{padding:5px 6px 14px}
+.userdash .ud-avatar,.userdash .ud-avatar-placeholder{width:64px;height:64px}
+.userdash .ud-user strong{font-size:14px;margin-top:7px}
+.userdash .ud-nav{gap:4px;margin-top:12px}
+.userdash .ud-nav a{padding:9px 10px;font-size:12px;border-radius:8px}
+.userdash .ud-top{margin-bottom:11px}
+.userdash .ud-top h1{font-size:24px}
+.userdash .ud-hero{padding:17px 20px;border-radius:14px;min-height:105px}
+.userdash .ud-hero h2{font-size:21px}
+.userdash .ud-stats{gap:9px;margin:10px 0}
+.userdash .ud-stat{padding:11px 13px;border-radius:11px}
+.userdash .ud-stat .num{font-size:22px}
+.userdash .ud-grid{gap:10px}
+.userdash .ud-card{padding:13px;border-radius:12px;box-shadow:0 4px 13px #153d5508}
+.userdash .ud-card h3{font-size:14px;margin-bottom:8px}
+.userdash .ud-profile img,.userdash .ud-profile .ud-no-photo{width:68px;height:78px}
+.userdash .ud-section-title{margin:13px 0 7px}
+.userdash .ud-section-title h2{font-size:18px}
+.userdash table{font-size:11px}
+.userdash th,.userdash td{padding:8px}
+.userdash .ud-btn{padding:8px 10px;font-size:11px}
+@media(max-width:900px){.userdash .ud-layout{grid-template-columns:190px minmax(0,1fr);gap:11px}}
+@media(max-width:620px){.userdash{padding:5px 8px 18px}.userdash .ud-layout{display:block}.userdash .ud-side{padding:10px}.userdash .ud-top h1{font-size:20px}.userdash .ud-card{padding:11px}}
+
+</style>
+
+<section class="userdash">
+<div class="ud-layout">
+  <aside class="ud-side">
+    <div class="ud-user">
+      {% if profile and profile.photo %}<img class="ud-avatar" src="/uploads/{{profile.photo}}" alt="Profile photo">
+      {% else %}<div class="ud-avatar-placeholder">♡</div>{% endif %}
+      <div><strong>{{ profile.name if profile else 'नमस्ते सदस्य' }}</strong><small>{{ session.get('user_email') }}</small></div>
+    </div>
+    <nav class="ud-nav">
+      <a href="#ud-home">▦ Dashboard</a>
+      <a href="#ud-profiles">♙ मेरी प्रोफाइल</a>
+      <a href="/register">＋ Family Profile</a>
+      <a href="#ud-interests">♡ Interest Requests</a>
+      <a href="#ud-membership">✦ Membership</a>
+      <a href="#ud-notifications">♧ Notifications</a>
+      <a href="/search-profiles">⌕ Search Profiles</a>
+      <a href="/user/complaint">✉ शिकायत / सहायता</a>
+    </nav>
+  </aside>
+
+  <div class="ud-main" id="ud-home">
+    <div class="ud-top">
+      <div><h1>मेरा Dashboard</h1><p class="ud-muted">Regar Shaadi में आपका स्वागत है।</p></div>
+      <form method="post" action="/user/logout"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="ud-logout">Logout ↗</button></form>
+    </div>
+
+    <div class="ud-hero">
+      <div><h2>नमस्ते{% if profile %}, {{profile.name}}{% endif %}!</h2><p>अपने परिवार के लिए सही जीवनसाथी की तलाश यहाँ से आगे बढ़ाएँ।</p></div>
+      <span class="ud-hero-tag">💍 Regar Samaj Matrimonial</span>
+    </div>
+
+    <div class="ud-stats">
+      <div class="ud-stat"><div class="num">{{profiles|length}}</div><small>मेरी / Family Profiles</small></div>
+      <div class="ud-stat"><div class="num">{{received_interests|length}}</div><small>मिले हुए Interests</small></div>
+      <div class="ud-stat"><div class="num">{{sent_interests|length}}</div><small>भेजे हुए Interests</small></div>
+      <div class="ud-stat"><div class="num">{{usage.total_used if usage else 0}} / {{usage.total_limit if usage else 3}}</div><small>Interest इस्तेमाल</small></div>
+    </div>
+
+    <div class="ud-section-title" id="ud-profiles"><h2>मेरी / परिवार की प्रोफाइल</h2><a class="ud-link" href="/register">＋ नई प्रोफाइल बनाएँ</a></div>
+    <div class="ud-grid">
+      {% for p in profiles %}
+      <article class="ud-card">
+        <div class="ud-profile">
+          {% if p.photo %}<img src="/uploads/{{p.photo}}" alt="Profile photo">{% else %}<div class="ud-no-photo">♡</div>{% endif %}
+          <div><strong>{{p.name}}</strong><p>{{p.age}} वर्ष · {{p.city}}, {{p.state}}</p><p>किसके लिए: {{ {'self':'स्वयं','father':'पिता','mother':'माता','sister':'बहन','brother':'भाई','son':'बेटा','daughter':'बेटी','relative':'अन्य रिश्तेदार'}.get(p.created_for or 'self','स्वयं') }}</p><span class="ud-status">{{p.status|title}}</span></div>
+        </div>
+        <div class="ud-actions">
+          <form method="post" action="/user/profile/{{p.id}}/select"><input type="hidden" name="csrf_token" value="{{csrf_token()}}"><button class="ud-btn blue">इस प्रोफाइल से काम करें</button></form>
+          <a class="ud-btn" href="/user/profile/{{p.id}}/edit">Edit Profile</a>
+        </div>
+      </article>
+      {% else %}
+      <div class="ud-card"><h3>अभी कोई प्रोफाइल नहीं बनी है</h3><p class="ud-muted">अपनी या परिवार के सदस्य की प्रोफाइल बनाएँ।</p><a class="ud-btn" href="/register">Create Profile</a></div>
+      {% endfor %}
+      {% if profile %}<div class="ud-card"><h3>Active Profile</h3><p><b>{{profile.name}}</b></p><p class="ud-muted">स्थिति: {{profile.status|title}}</p><a class="ud-btn blue" href="/search-profiles">Search Profiles</a></div>{% endif %}
+    </div>
+
+    <div class="ud-section-title" id="ud-membership"><h2>Membership & Premium</h2></div>
+    <div class="ud-grid">
+      <article class="ud-card ud-plan">
+        <h3>आपकी सदस्यता</h3>
+        <div class="ud-price">{% if usage and usage.type == 'premium' %}PREMIUM{% elif usage and usage.type == 'expired' %}EXPIRED{% else %}FREE{% endif %}</div>
+        {% if usage %}
+        <p>Interest इस्तेमाल: <b>{{usage.total_used}} / {{usage.total_limit}}</b></p>
+        <div class="ud-progress"><span style="width:{{ (usage.total_used / usage.total_limit * 100) if usage.total_limit else 0 }}%;"></span></div>
+        {% if usage.type == 'premium' %}<p>इस महीने: {{usage.monthly_used}} / 15 Interest</p>{% elif usage.type == 'expired' %}<p>Premium समाप्त — नवीनीकरण आवश्यक।</p>{% else %}<p>Free Plan: जीवनभर कुल 3 Interest Requests।</p>{% endif %}
+        {% endif %}
+      </article>
+      <article class="ud-card">
+        <h3>Premium Membership</h3><div class="ud-price">₹199 <small style="font-size:12px;color:#718695">/ 90 दिन</small></div>
+        <p class="ud-muted">हर महीने अधिकतम 15 और 90 दिनों में कुल 30 Interest Requests।</p>
+        <p class="ud-muted">Online Payment सुविधा जल्द शुरू होगी। अभी Admin से संपर्क करें।</p>
+        <a class="ud-btn gold" target="_blank" rel="noopener" href="https://wa.me/917009531482?text=Namaste%2C%20mujhe%20Regar%20Shaadi%20Premium%20Membership%20leni%20hai.">WhatsApp पर संपर्क करें</a>
+      </article>
+    </div>
+
+    <div class="ud-section-title" id="ud-interests"><h2>Interest Requests</h2></div>
+    <div class="ud-card">
+      <h3>आपको मिले Interest</h3>
+      <div class="ud-table-wrap"><table><tr><th>आपकी प्रोफाइल</th><th>Sender</th><th>संदेश</th><th>स्थिति / कार्रवाई</th></tr>
+      {% for i in received_interests %}<tr><td>{{i.receiver_profile_name}}</td><td>{{i.sender_profile_name or i.sender_name}}</td><td>{{i.message or '—'}}</td><td>
+      {% if i.status == 'admin_approved' %}
+      <form class="inline" method="post" action="/interest/{{i.id}}/respond/accept"><input type="hidden" name="csrf_token" value="{{csrf_token()}}"><button class="tiny">Accept</button></form>
+      <form class="inline" method="post" action="/interest/{{i.id}}/respond/reject"><input type="hidden" name="csrf_token" value="{{csrf_token()}}"><button class="tiny secondary">Reject</button></form>
+      {% elif i.status == 'accepted' and i.contact_mobile %}Sender Mobile: {{i.contact_mobile}}
+      {% elif i.status == 'rejected' %}Request बंद{% else %}Admin Approval लंबित{% endif %}
+      </td></tr>{% else %}<tr><td colspan="4">अभी कोई Interest नहीं मिला।</td></tr>{% endfor %}
+      </table></div>
+    </div>
+    <div class="ud-card" style="margin-top:13px">
+      <h3>आपके भेजे Interest</h3>
+      <div class="ud-table-wrap"><table><tr><th>Receiver Profile</th><th>संदेश</th><th>स्थिति</th><th>Receiver मोबाइल</th></tr>
+      {% for i in sent_interests %}<tr><td>{{i.target_name}}</td><td>{{i.message or '—'}}</td><td>{{i.status|title}}</td><td>{% if i.contact_mobile %}{{i.contact_mobile}}{% else %}Admin Approval लंबित{% endif %}</td></tr>
+      {% else %}<tr><td colspan="4">आपने अभी कोई Interest नहीं भेजा।</td></tr>{% endfor %}
+      </table></div>
+    </div>
+
+    <div class="ud-section-title" id="ud-notifications"><h2>Notifications</h2></div>
+    <div class="ud-card">
+      <div class="ud-notice">♡ आपके नए Interest और Admin Approval की जानकारी ऊपर Interest Requests सेक्शन में देखें।</div>
+      <div class="ud-notice">✦ Premium Membership की स्थिति और उपयोग की सीमा Membership सेक्शन में दिखाई गई है।</div>
+      <p class="ud-muted">अभी अलग से Notification History उपलब्ध नहीं है; यह सेक्शन मौजूदा जानकारी तक सीमित है।</p>
+    </div>
+  </div>
+</div>
+</section>
+{% endblock %}
