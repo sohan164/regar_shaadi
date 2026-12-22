@@ -367,6 +367,28 @@ def security_headers(resp):
     if request.is_secure:
         resp.headers['Strict-Transport-Security'] = 'max-age=31536000; includeSubDomains'
     return resp
+@app.route('/set-language/<language>')
+def set_language(language):
+    if language not in ('hi', 'en'):
+        abort(404)
+    session['language'] = language
+    session.permanent = True
+    target = request.referrer or url_for('home')
+    from urllib.parse import urlparse
+    parsed = urlparse(target)
+    if parsed.netloc and parsed.netloc != request.host:
+        target = url_for('home')
+    elif parsed.scheme and parsed.netloc != request.host:
+        target = url_for('home')
+    elif parsed.netloc:
+        target = (parsed.path or '/') + (('?' + parsed.query) if parsed.query else '')
+    return redirect(target)
+
+
+@app.context_processor
+def inject_language():
+    return {'current_language': session.get('language', 'hi')}
+
 
 
 @app.route('/')
