@@ -12,7 +12,10 @@
 <header class="site-header">
   <a class="brand" href="/"><span class="brand-mark">💍</span><span><b>Regar Shaadi</b><small>Regar Samaj Matrimonial Portal</small></span></a>
   <div class="header-actions">
-    <div class="language-switch"><a href="/">हिंदी</a><span>|</span><a href="/">English</a></div>
+   <div class="language-switch" aria-label="Choose language">
+  <a href="{{ url_for('set_language', language='hi') }}" {% if current_language == 'hi' %}aria-current="true"{% endif %}>हिंदी</a><span>|</span>
+  <a href="{{ url_for('set_language', language='en') }}" {% if current_language == 'en' %}aria-current="true"{% endif %}>English</a>
+</div>
     {% if session.get('admin_id') %}
       <a href="/admin/dashboard">Admin Dashboard</a>
     {% elif session.get('user_id') %}
