@@ -1,22 +1,43 @@
 {% extends 'base.html' %}
 {% block title %}Regar Shaadi | रेगर समाज वैवाहिक मंच{% endblock %}
 {% block content %}
+{% set en = current_language == 'en' %}
 <section class="home-hero">
   <div class="hero-copy">
-    <span class="hero-kicker">रेगर समाज का वैवाहिक परिचय मंच</span>
-    <h1>रिश्तों की नई शुरुआत,<br><em>विश्वास के साथ</em></h1>
-    <p>रेगर समाज के योग्य वर-वधू के लिए एक भरोसेमंद और सुरक्षित मंच। अपने परिवार के लिए सही जीवनसाथी की तलाश आज ही शुरू करें।</p>
+    <span class="hero-kicker">{{ 'Regar Samaj Matrimonial Platform' if en else 'रेगर समाज का वैवाहिक परिचय मंच' }}</span>
+
+    <h1>
+      {% if en %}A New Beginning,<br><em>With Trust</em>
+      {% else %}रिश्तों की नई शुरुआत,<br><em>विश्वास के साथ</em>{% endif %}
+    </h1>
+
+    <p>
+      {% if en %}
+      A trusted and secure platform for eligible brides and grooms of the Regar community. Start finding the right life partner for your family today.
+      {% else %}
+      रेगर समाज के योग्य वर-वधू के लिए एक भरोसेमंद और सुरक्षित मंच। अपने परिवार के लिए सही जीवनसाथी की तलाश आज ही शुरू करें।
+      {% endif %}
+    </p>
+
     <div class="hero-buttons">
       {% if session.get('user_id') %}
-        <a class="btn-main" href="/user/dashboard">मेरा डैशबोर्ड</a>
+        <a class="btn-main" href="/user/dashboard">{{ 'My Dashboard' if en else 'मेरा डैशबोर्ड' }}</a>
       {% else %}
-        <a class="btn-main" href="/register">Create Your Profile</a>
-        <a class="btn-outline" href="/login">Login</a>
+        <a class="btn-main" href="/register">{{ 'Create Your Profile' if en else 'अपनी प्रोफाइल बनाएँ' }}</a>
+        <a class="btn-outline" href="/login">{{ 'Login' if en else 'लॉगिन' }}</a>
       {% endif %}
     </div>
-    <div class="hero-trust"><span>✓ Verified Profiles</span><span>♡ Community Focused</span><span>♧ Privacy First</span></div>
+
+    <div class="hero-trust">
+      <span>✓ Verified Profiles</span>
+      <span>♡ Community Focused</span>
+      <span>♧ Privacy First</span>
+      </div>
+</div>
+    </div>
   </div>
-  <div class="hero-photo" role="img" aria-label="भारतीय विवाह समारोह का सुंदर दृश्य">
+
+  <div class="hero-photo" role="img" aria-label="Indian wedding ceremony">
     <div class="photo-caption"><span>॥ शुभ विवाह ॥</span><b>Regar Shaadi</b></div>
   </div>
 </section>
