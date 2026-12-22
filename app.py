@@ -225,6 +225,8 @@ def send_resend_email(to_email, subject, body):
             'Authorization': f'Bearer {api_key}',
             'Content-Type': 'application/json',
             'Accept': 'application/json',
+            # Avoid Cloudflare Error 1010 from urllib's default Python-urllib signature.
+            'User-Agent': 'RegarShaadi-Mailer/1.0 (+https://regarshaadi.com)',
         },
         method='POST',
     )
