@@ -13,6 +13,7 @@
       <a href="#membership">✦ <span>Membership</span></a>
       <a href="#finance">₹ <span>Financial Summary</span></a>
       <a href="#backups">▣ <span>Database Backup</span></a>
+      <a href="{{ url_for('admin_activity_log') }}">◷ <span>Admin Activity Log</span></a>
       <form method="post" action="/admin/logout">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <button type="submit">⇥ <span>Logout</span></button>

@@ -54,6 +54,25 @@ def connect():
     return c
 
 
+def log_admin_activity(action, target_type=None, target_id=None, details=None):
+    """Record important Admin actions without storing passwords, OTPs or secrets."""
+    admin_id = session.get('admin_id')
+    if not admin_id:
+        return
+    try:
+        with connect() as c:
+            c.execute('''INSERT INTO admin_activity_logs
+                         (admin_id,action,target_type,target_id,details,ip_address,created_at)
+                         VALUES(?,?,?,?,?,?,?)''',
+                      (admin_id, str(action)[:80], str(target_type)[:40] if target_type else None,
+                       int(target_id) if target_id is not None else None,
+                       str(details)[:500] if details else None,
+                       (request.remote_addr or 'unknown')[:64],
+                       datetime.now().isoformat(timespec='seconds')))
+    except Exception:
+        app.logger.exception('Admin activity log write failed')
+
+
 def init_db():
     with connect() as c:
         c.executescript('''
@@ -113,6 +132,18 @@ def init_db():
         );
         CREATE INDEX IF NOT EXISTS idx_complaints_user_id ON complaints(user_id);
         CREATE INDEX IF NOT EXISTS idx_complaints_status ON complaints(status);
+        CREATE TABLE IF NOT EXISTS admin_activity_logs(
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          admin_id INTEGER,
+          action TEXT NOT NULL,
+          target_type TEXT,
+          target_id INTEGER,
+          details TEXT,
+          ip_address TEXT,
+          created_at TEXT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_admin_activity_created_at ON admin_activity_logs(created_at);
+        CREATE INDEX IF NOT EXISTS idx_admin_activity_admin_id ON admin_activity_logs(admin_id);
         CREATE INDEX IF NOT EXISTS idx_premium_payments_paid_at ON premium_payments(paid_at);
         CREATE INDEX IF NOT EXISTS idx_premium_payments_user_id ON premium_payments(user_id);
         ''')
@@ -946,6 +977,7 @@ def admin_login():
             session.clear()
             session['admin_id'] = row['id']
             session.permanent = True
+            log_admin_activity('admin_login', 'admin', row['id'], 'Admin logged in successfully')
             return redirect(url_for('dashboard'))
         flash('Incorrect username or password.', 'error')
     return render_template('admin_login.html')
@@ -1084,11 +1116,14 @@ def update_complaint_status(complaint_id, status):
     if status not in ('in_progress', 'resolved', 'rejected', 'open'):
         abort(400)
     with connect() as c:
-        row = c.execute('SELECT id FROM complaints WHERE id=?', (complaint_id,)).fetchone()
+        row = c.execute('SELECT id,user_id,status FROM complaints WHERE id=?', (complaint_id,)).fetchone()
         if not row:
             abort(404)
+        old_status = row['status']
         c.execute('UPDATE complaints SET status=?,updated_at=? WHERE id=?',
                   (status, datetime.now().isoformat(timespec='seconds'), complaint_id))
+    log_admin_activity('complaint_status_changed', 'complaint', complaint_id,
+                       f'Complaint status changed from {old_status} to {status}; member user ID {row["user_id"]}')
     flash('Complaint status updated.', 'success')
     return redirect(url_for('dashboard') + '#complaints')
 
@@ -1163,6 +1198,18 @@ def dashboard():
                            complaints=complaints, complaint_counts=complaint_counts)
 
 
+@app.route('/admin/activity-log')
+@admin_required
+def admin_activity_log():
+    with connect() as c:
+        logs = c.execute('''SELECT l.id,l.action,l.target_type,l.target_id,l.details,l.ip_address,l.created_at,
+                                   a.username
+                            FROM admin_activity_logs l
+                            LEFT JOIN admins a ON a.id=l.admin_id
+                            ORDER BY l.id DESC LIMIT 300''').fetchall()
+    return render_template('admin_activity_log.html', logs=logs)
+
+
 @app.route('/admin/payment/add', methods=['POST'])
 @admin_required
 def add_premium_payment():
@@ -1204,6 +1251,8 @@ def add_premium_payment():
         expiry = start + timedelta(days=90)
         c.execute("UPDATE users SET membership_type='premium',premium_started_at=?,premium_expires_at=? WHERE id=?",
                   (now.isoformat(timespec='seconds'), expiry.isoformat(timespec='seconds'), user_id))
+    log_admin_activity('premium_payment_recorded', 'user', user_id,
+                       f'Payment recorded: INR {amount:.2f} via {method}; Premium renewed for 90 days')
     flash('भुगतान दर्ज हो गया और Premium अवधि अपडेट कर दी गई।', 'success')
     return redirect(url_for('dashboard') + '#finance')
 
@@ -1226,6 +1275,7 @@ def interest_action(iid,action):
         else:
             c.execute("UPDATE interests SET status='rejected',receiver_response='rejected' WHERE id=?",(iid,))
             flash('Interest Request Reject कर दी गई।','success')
+    log_admin_activity('interest_' + action, 'interest', iid, 'Interest request ' + action)
     return redirect(url_for('dashboard'))
 
 
@@ -1240,6 +1290,7 @@ def grant_premium(uid):
                       (now.isoformat(timespec='seconds'),expiry.isoformat(timespec='seconds'),uid))
         if cur.rowcount==0:
             abort(404)
+    log_admin_activity('premium_granted', 'user', uid, 'Premium granted for 90 days')
     flash('Premium 90 दिनों के लिए सक्रिय कर दिया गया। Payment Gateway बाद में जोड़ा जाएगा।','success')
     return redirect(url_for('dashboard'))
 
@@ -1272,6 +1323,8 @@ def profile_action(pid, action):
             notice = (profile['email'], profile['name'], is_reverification)
         else:
             c.execute('UPDATE profiles SET status=? WHERE id=?', (action, pid))
+    log_admin_activity('profile_' + action, 'profile', pid,
+                       f'Profile status changed from {profile["status"]} to {action}')
     if notice:
         try:
             send_profile_status_email(notice[0], notice[1], notice[2])
@@ -1287,7 +1340,12 @@ def profile_action(pid, action):
 @app.route('/admin/backup', methods=['POST'])
 @admin_required
 def manual_backup():
-    backup_once()
+    backup_file = backup_once()
+    if backup_file is None:
+        flash('Backup नहीं बन सका: database file नहीं मिली।', 'error')
+        return redirect(url_for('dashboard') + '#backups')
+    log_admin_activity('manual_backup_created', 'backup', None,
+                       f'Manual backup created successfully: {backup_file.name}')
     flash('Backup created successfully.', 'success')
     return redirect(url_for('dashboard'))
 
@@ -1295,6 +1353,7 @@ def manual_backup():
 @app.route('/admin/logout', methods=['POST'])
 @admin_required
 def logout():
+    log_admin_activity('admin_logout', 'admin', session.get('admin_id'), 'Admin logged out')
     session.clear()
     return redirect(url_for('admin_login'))
 

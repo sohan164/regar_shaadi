@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Admin Activity Log | Regar Shaadi{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='admin-dashboard.css', v=20261223) }}">
+<div class="admin-shell">
+  <aside class="admin-sidebar">
+    <div class="admin-side-brand">💍 <span>REGAR SHAADI</span><small>ADMIN PANEL</small></div>
+    <nav class="admin-side-nav">
+      <a href="{{ url_for('dashboard') }}">▦ <span>Dashboard</span></a>
+      <a class="active" href="{{ url_for('admin_activity_log') }}">◷ <span>Admin Activity Log</span></a>
+      <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">⇥ <span>Logout</span></button></form>
+    </nav>
+    <div class="admin-side-foot">Marriage Management<br>System</div>
+  </aside>
+  <div class="admin-main">
+    <div class="admin-topbar"><div><span class="admin-eyebrow">SECURITY</span><h1>Admin Activity Log</h1></div><a class="admin-home-link" href="{{ url_for('dashboard') }}">Back to Dashboard</a></div>
+    <section class="admin-panel">
+      <div class="admin-panel-head"><strong>Latest 300 Admin Activities</strong><span>Passwords and OTPs are never recorded</span></div>
+      <div class="tablewrap"><table><thead><tr><th>Date / Time</th><th>Admin</th><th>Action</th><th>Target</th><th>Details</th><th>IP Address</th></tr></thead><tbody>
+      {% for item in logs %}<tr><td>{{ item.created_at }}</td><td>{{ item.username or 'Unknown' }}</td><td>{{ item.action }}</td><td>{{ item.target_type or '-' }} {{ item.target_id or '' }}</td><td>{{ item.details or '-' }}</td><td>{{ item.ip_address or '-' }}</td></tr>{% else %}<tr><td colspan="6">No activity recorded yet.</td></tr>{% endfor %}
+      </tbody></table></div>
+    </section>
+  </div>
+</div>
+{% endblock %}

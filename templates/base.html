@@ -17,8 +17,8 @@
   <a href="{{ url_for('set_language', language='en') }}" {% if current_language == 'en' %}aria-current="true"{% endif %}>English</a>
 </div>
     {% if session.get('admin_id') %}
-      <a href="/admin/dashboard">Admin Dashboard</a>
-    {% elif session.get('user_id') %}
+<!-- <a href="/admin/dashboard">Admin Dashboard</a> -->
+          {% elif session.get('user_id') %}
       <a href="/user/dashboard">मेरा डैशबोर्ड</a>
     {% else %}
       <a class="header-link" href="/login">Login</a>
