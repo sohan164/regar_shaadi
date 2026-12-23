@@ -1,6 +1,6 @@
-import os, sqlite3, shutil, threading, time, zipfile, secrets, smtplib, ssl, logging, hashlib, re
+import os, sqlite3, shutil, threading, time, zipfile, secrets, logging, hashlib, re, json
+import urllib.request, urllib.error
 from datetime import datetime, date, timedelta
-from email.message import EmailMessage
 from pathlib import Path
 from functools import wraps
 from werkzeug.middleware.proxy_fix import ProxyFix
@@ -28,9 +28,9 @@ if os.environ.get('FLASK_ENV') == 'production':
         raise RuntimeError('Production में ADMIN_PASSWORD कम-से-कम 14 अक्षरों का सेट करें।')
     if os.environ.get('HTTPS_ONLY') != '1':
         raise RuntimeError('Production में HTTPS_ONLY=1 अनिवार्य है।')
-    required_mail = ('SMTP_HOST', 'SMTP_FROM', 'SMTP_USERNAME', 'SMTP_PASSWORD')
+    required_mail = ('RESEND_API_KEY', 'RESEND_FROM')
     if any(not os.environ.get(key) for key in required_mail):
-        raise RuntimeError('Production launch से पहले सभी SMTP environment settings भरें।')
+        raise RuntimeError('Production launch से पहले RESEND_API_KEY और RESEND_FROM सेट करें।')
     if os.environ.get('ALLOW_CONSOLE_OTP') == '1':
         raise RuntimeError('Production में ALLOW_CONSOLE_OTP=1 असुरक्षित है; इसे 0 रखें।')
 app = Flask(__name__)
@@ -203,29 +203,60 @@ def init_db():
                       (os.environ['ADMIN_EMAIL'].strip().lower(),))
 
 
+def send_resend_email(to_email, subject, body):
+    """Send an email through the Resend HTTP API without an extra dependency."""
+    api_key = os.environ.get('RESEND_API_KEY', '').strip()
+    from_email = os.environ.get('RESEND_FROM', '').strip()
+    if not api_key:
+        raise RuntimeError('RESEND_API_KEY उपलब्ध नहीं है।')
+    if not from_email:
+        raise RuntimeError('RESEND_FROM उपलब्ध नहीं है।')
+
+    payload = json.dumps({
+        'from': from_email,
+        'to': [to_email],
+        'subject': subject,
+        'text': body,
+    }).encode('utf-8')
+    req = urllib.request.Request(
+        'https://api.resend.com/emails',
+        data=payload,
+        headers={
+            'Authorization': f'Bearer {api_key}',
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            # Identify this as a normal API client, not a browser signature.
+            'User-Agent': 'RegarShaadi/1.0 (Resend API client)',
+        },
+        method='POST',
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=20) as response:
+            result = json.loads(response.read().decode('utf-8') or '{}')
+            app.logger.info('Resend email accepted (id=%s)', result.get('id', 'unknown'))
+            return result
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode('utf-8', errors='replace')[:1000]
+        app.logger.error('Resend API returned HTTP %s: %s', exc.code, detail)
+        raise RuntimeError(f'Resend API ने HTTP {exc.code} लौटाया।') from exc
+    except urllib.error.URLError as exc:
+        app.logger.error('Resend connection failed: %s', exc.reason)
+        raise RuntimeError('Resend API से कनेक्शन नहीं हो सका।') from exc
+
+
 def send_email_otp(to_email, code):
-    host = os.environ.get('SMTP_HOST')
-    if not host:
-        if os.environ.get('ALLOW_CONSOLE_OTP') == '1' and os.environ.get('FLASK_ENV') != 'production':
-            app.logger.warning('LOCAL TEST OTP for %s: %s', to_email, code)
-            return
-        raise RuntimeError('ईमेल OTP के लिए SMTP सेटिंग उपलब्ध नहीं है।')
-    msg = EmailMessage()
-    msg['Subject'] = 'Regar Shaadi - Email verification code'
-    msg['From'] = os.environ['SMTP_FROM']
-    msg['To'] = to_email
-    msg.set_content(f'आपका Regar Shaadi सत्यापन कोड {code} है। यह 10 मिनट तक मान्य है। यदि आपने अनुरोध नहीं किया है, तो इस ईमेल को अनदेखा करें।')
-    with smtplib.SMTP(host, int(os.environ.get('SMTP_PORT', '587')), timeout=20) as server:
-        server.starttls(context=ssl.create_default_context())
-        server.login(os.environ['SMTP_USERNAME'], os.environ['SMTP_PASSWORD'])
-        server.send_message(msg)
+    if not os.environ.get('RESEND_API_KEY') and os.environ.get('ALLOW_CONSOLE_OTP') == '1' and os.environ.get('FLASK_ENV') != 'production':
+        app.logger.warning('LOCAL TEST OTP for %s: %s', to_email, code)
+        return
+    body = (
+        f'आपका Regar Shaadi सत्यापन कोड {code} है। यह 10 मिनट तक मान्य है। '
+        'यदि आपने अनुरोध नहीं किया है, तो इस ईमेल को अनदेखा करें।'
+    )
+    send_resend_email(to_email, 'Regar Shaadi - Email verification code', body)
 
 
 def send_profile_status_email(to_email, name, reverified=False):
-    """Send a profile approval or re-verification notice using existing SMTP settings."""
-    host = os.environ.get('SMTP_HOST')
-    if not host:
-        raise RuntimeError('Profile notification email के लिए SMTP सेटिंग उपलब्ध नहीं है।')
+    """Send a profile approval or re-verification notice through Resend."""
     if reverified:
         subject = 'Regar Shaadi - Your Profile Has Been Re-Verified'
         body = (
@@ -240,15 +271,7 @@ def send_profile_status_email(to_email, name, reverified=False):
             'अब आप वेबसाइट की उपलब्ध सुविधाओं का उपयोग कर सकते हैं। अपनी लॉगिन जानकारी सुरक्षित रखें।\n\n'
             'Regar Shaadi टीम'
         )
-    msg = EmailMessage()
-    msg['Subject'] = subject
-    msg['From'] = os.environ['SMTP_FROM']
-    msg['To'] = to_email
-    msg.set_content(body)
-    with smtplib.SMTP(host, int(os.environ.get('SMTP_PORT', '587')), timeout=20) as server:
-        server.starttls(context=ssl.create_default_context())
-        server.login(os.environ['SMTP_USERNAME'], os.environ['SMTP_PASSWORD'])
-        server.send_message(msg)
+    send_resend_email(to_email, subject, body)
 
 
 def backup_once():
@@ -344,6 +367,32 @@ def security_headers(resp):
     if request.is_secure:
         resp.headers['Strict-Transport-Security'] = 'max-age=31536000; includeSubDomains'
     return resp
+
+
+@app.route('/set-language/<language>')
+def set_language(language):
+    if language not in ('hi', 'en'):
+        abort(404)
+    session['language'] = language
+    # Keep the selected language in the browser's signed session cookie.
+    # This avoids losing the choice when the browser session is refreshed.
+    session.permanent = True
+    # Return only to a local path; never redirect to an external website.
+    target = request.referrer or url_for('home')
+    from urllib.parse import urlparse
+    parsed = urlparse(target)
+    if parsed.netloc and parsed.netloc != request.host:
+        target = url_for('home')
+    elif parsed.scheme and parsed.netloc != request.host:
+        target = url_for('home')
+    elif parsed.netloc:
+        target = (parsed.path or '/') + (('?' + parsed.query) if parsed.query else '')
+    return redirect(target)
+
+
+@app.context_processor
+def inject_language():
+    return {'current_language': session.get('language', 'hi')}
 
 
 @app.route('/')
@@ -443,7 +492,7 @@ def user_login():
             app.logger.exception('User login OTP delivery failed')
             with connect() as c:
                 c.execute('DELETE FROM user_email_verifications WHERE email=?', (email,))
-            flash('ईमेल OTP नहीं भेजा जा सका। SMTP सेटिंग जाँचें या बाद में प्रयास करें।', 'error')
+            flash('ईमेल OTP नहीं भेजा जा सका। Resend API Key और Sender Email जाँचें या बाद में प्रयास करें।', 'error')
     return render_template('login.html')
 
 
@@ -926,6 +975,9 @@ def admin_forgot_password():
                              VALUES(?,?,?,?,?) ON CONFLICT(admin_id) DO UPDATE SET
                              code_hash=excluded.code_hash,expires_at=excluded.expires_at,attempts=0,requested_at=excluded.requested_at''',
                           (admin['id'], generate_password_hash(code), (now + timedelta(minutes=10)).isoformat(), 0, now.isoformat()))
+                # Commit the reset request before making the external API call.
+                # This releases SQLite's write lock while Resend is contacted.
+                c.commit()
                 try:
                     send_admin_password_reset_email(email, code)
                     session['admin_reset_email'] = email
@@ -933,9 +985,13 @@ def admin_forgot_password():
                     return redirect(url_for('admin_reset_password'))
                 except Exception:
                     app.logger.exception('Admin password reset email could not be sent')
-                    with connect() as c2:
-                        c2.execute('DELETE FROM admin_password_resets WHERE admin_id=?', (admin['id'],))
-        flash('यदि यह Admin का रजिस्टर्ड ईमेल है, तो OTP भेज दिया गया है। ईमेल न मिले तो SMTP और ADMIN_EMAIL सेटिंग जाँचें।', 'success')
+                    # Reuse the same connection; do not open a second writer while
+                    # the first connection is still in this request's scope.
+                    c.execute('DELETE FROM admin_password_resets WHERE admin_id=?', (admin['id'],))
+                    c.commit()
+                    flash('OTP ईमेल नहीं भेजा जा सका। Resend API सेटिंग जाँचें या सहायता से संपर्क करें।', 'error')
+                    return render_template('admin_forgot_password.html')
+        flash('यदि यह Admin का रजिस्टर्ड ईमेल है, तो OTP भेज दिया गया है। ईमेल न मिले तो Resend API और ADMIN_EMAIL सेटिंग जाँचें।', 'success')
     return render_template('admin_forgot_password.html')
 
 
@@ -975,18 +1031,11 @@ def admin_reset_password():
 
 
 def send_admin_password_reset_email(to_email, code):
-    host = os.environ.get('SMTP_HOST')
-    if not host:
-        raise RuntimeError('SMTP सेटिंग उपलब्ध नहीं है।')
-    msg = EmailMessage()
-    msg['Subject'] = 'Regar Shaadi - Admin Password Reset OTP'
-    msg['From'] = os.environ['SMTP_FROM']
-    msg['To'] = to_email
-    msg.set_content(f'आपका Regar Shaadi Admin Password Reset OTP {code} है। यह केवल 10 मिनट तक मान्य है। यदि आपने अनुरोध नहीं किया है, तो इस ईमेल को अनदेखा करें।')
-    with smtplib.SMTP(host, int(os.environ.get('SMTP_PORT', '587')), timeout=20) as server:
-        server.starttls(context=ssl.create_default_context())
-        server.login(os.environ['SMTP_USERNAME'], os.environ['SMTP_PASSWORD'])
-        server.send_message(msg)
+    body = (
+        f'आपका Regar Shaadi Admin Password Reset OTP {code} है। '
+        'यह केवल 10 मिनट तक मान्य है। यदि आपने अनुरोध नहीं किया है, तो इस ईमेल को अनदेखा करें।'
+    )
+    send_resend_email(to_email, 'Regar Shaadi - Admin Password Reset OTP', body)
 
 
 @app.route('/user/complaint', methods=['GET', 'POST'])
@@ -1229,7 +1278,7 @@ def profile_action(pid, action):
             flash('Profile status updated. Notification email sent successfully.', 'success')
         except Exception:
             app.logger.exception('Profile approval notification email failed for profile %s', pid)
-            flash('Profile status updated, but notification email could not be sent. Please check SMTP settings.', 'warning')
+            flash('Profile status updated, but notification email could not be sent. Please check Resend API settings.', 'warning')
     else:
         flash('Profile status updated successfully.', 'success')
     return redirect(url_for('dashboard'))
